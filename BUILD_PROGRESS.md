@@ -25,10 +25,13 @@ The mandatory engineering lifecycle and review gates are defined in
   model contradicts scale-to-zero free-tier capacity.
 - The GitHub workflow was disabled remotely, and its scheduled workflow definition was removed from
   the repository. UptimeRobot monitor 804111686 was paused and verified through its dashboard. The
-  runbook now requires allowing Render and Neon to sleep; both recurring health-probe sources are off.
-- Recovery still depends on Neon restoring connection eligibility through quota reset or a plan with
-  sufficient compute capacity. No application code, schema, credentials, billing, or user data were
-  changed by this incident fix.
+  runbook now requires allowing the free web and database services to sleep; both recurring
+  health-probe sources are off.
+- Recovery completed on Aiven Free PostgreSQL 18.6 in Bangalore. Render now uses the new TLS JDBC
+  endpoint with its existing five-connection/zero-minimum pool; the exhausted Neon project remains
+  intact but disconnected. The fresh Aiven database validated and applied all 35 Flyway migrations,
+  Render deployment `dep-dbed0f8m7kps73dgal50` reached `Live`, and the public health endpoint returned
+  `UP`. No payment method or paid plan was added.
 
 ## HACKATHON-UI-02 — focused submission polish (2026-10-24)
 
@@ -41,9 +44,8 @@ The mandatory engineering lifecycle and review gates are defined in
 - All 27 frontend tests and the production Vite build passed. A clean Docker image built successfully,
   the PostgreSQL-backed local application reported `UP`, and Chrome visual checks passed for the
   first-visit guide, profile setup hero, and populated dashboard at the desktop viewport.
-- Public deployment is intentionally pending because the Neon project has exhausted its compute
-  quota. Pushing this change while the database rejects connections would only trigger another
-  failed Render startup.
+- Commit `5b8dacf` passed the GitHub test/deploy gate and is live on Render. The polished first-visit
+  setup page was verified in desktop Chrome against the new Aiven-backed deployment.
 
 ## HACKATHON-01 — submission preparation and live verification (2026-09-29)
 

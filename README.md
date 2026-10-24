@@ -34,12 +34,12 @@ JobLens calls **Nebius Token Factory at runtime** for guarded NVIDIA model infer
 scoring creates a bounded shortlist; validated NVIDIA results provide the final score and explanation
 when available. Scores are cached by profile, job content, model and prompt version. Provider errors,
 invalid responses and exhausted budgets preserve deterministic fallback. The dashboard displays score
-provenance and expandable explanations; this UI change is locally verified, pending deployment. See [configuration and controls](NVIDIA_NEBIUS_RANKING.md). Optional
+provenance and expandable explanations; this UI is deployed and verified. See [configuration and controls](NVIDIA_NEBIUS_RANKING.md). Optional
 [agentic query planning](QUERY_PLAN_01.md) refines existing provider queries before discovery and has
 an independent feature flag. Live run 50 verified Nebius planning provenance on September 29;
 see [current acceptance evidence](HACKATHON_ACCEPTANCE_2026_09_29.md).
 
-The app and database are hosted on Render and Neon respectively; model inference is hosted on
+The app and database are hosted on Render and Aiven respectively; model inference is hosted on
 Nebius. This is a JobLens V1 development demo, not a production-readiness claim. Free-host startup
 and synchronous search responses can cause delays; consult the recorded run before retrying.
 
@@ -154,21 +154,21 @@ deterministic `universal-v2` score.
 ## Free demo deployment
 
 The selected D3 checkpoint deploys one disposable JobLens demo process to Render and one external
-Neon PostgreSQL database. It is intentionally limited to synthetic or redacted résumé content. The
+Aiven PostgreSQL database. It is intentionally limited to synthetic or redacted résumé content. The
 anonymous workspace cookie is not an authenticated account, so this environment is not a private beta
 or a place for real user data. The full requirement and review boundary is in
 [D3_FREE_DEMO_DEPLOYMENT.md](D3_FREE_DEMO_DEPLOYMENT.md).
 
-### 1. Create the free Neon database
+### 1. Create the free Aiven database
 
-1. Create a Neon Free project using PostgreSQL 17 in AWS Asia Pacific (Singapore).
-2. Keep the generated database, role, and password. In Neon **Connection Details**, select a direct
-   connection and require SSL.
+1. Create an Aiven Free PostgreSQL service in the nearest available region. The current demo uses
+   PostgreSQL 18.6 on DigitalOcean Bangalore.
+2. Keep the generated database, user, and password. In Aiven **Connection information**, require SSL.
 3. Convert the connection string to JDBC form without embedding the username or password. For
-   example, a Neon value beginning with `postgresql://role:password@host/database` becomes:
+   example, an Aiven value beginning with `postgresql://user:password@host:port/database` becomes:
 
    ```text
-   jdbc:postgresql://host/database?sslmode=require
+   jdbc:postgresql://host:port/database?sslmode=require
    ```
 
 4. Retain the role and password for Render's secret prompts. Never place them in `render.yaml`, a
@@ -176,8 +176,8 @@ or a place for real user data. The full requirement and review boundary is in
 
 The application applies every Flyway migration up to the latest version (see the version list above)
 during its first healthy startup. Do not create tables
-manually. Neon Free is disposable demo storage, not the JobLens backup plan. Inspect its size in the
-Neon SQL editor and export it before approaching 400 MB:
+manually. Aiven Free is disposable demo storage, not the JobLens backup plan. Inspect its size with a
+SQL client and export it before approaching its 1 GB storage limit:
 
 ```sql
 SELECT pg_size_pretty(pg_database_size(current_database()));
@@ -188,7 +188,7 @@ SELECT pg_size_pretty(pg_database_size(current_database()));
 1. In Render, create a **Blueprint** from this repository. Render reads the root `render.yaml` and
    proposes one `joblens-demo` Free web service in Singapore.
 2. At the initial secret prompts, enter `JOBLENS_DB_URL`, `JOBLENS_DB_USERNAME`, and
-   `JOBLENS_DB_PASSWORD` from Neon. Confirm the service plan still says **Free** before applying it.
+   `JOBLENS_DB_PASSWORD` from Aiven. Confirm the service plan still says **Free** before applying it.
 3. Do not add a Render database, disk, worker, or cron service. Optional Adzuna, Jooble, or Nebius
    credentials may be entered later in Render's environment settings; they are not required for the
    application to deploy. Nebius credentials are required only when NVIDIA scoring is explicitly
@@ -212,14 +212,14 @@ datasource) and the full frontend suite (`npm test` in `frontend/`); only if bot
 commit. `render.yaml`'s own `autoDeployTrigger` is deliberately left `off` so Render's built-in
 GitHub-push auto-deploy can't also fire — that would race the test gate and could deploy an untested
 commit if it won before the GitHub Actions run finished. If a deploy fails for a reason unrelated to
-the code (observed once: a transient Neon "terminating connection due to administrator command"
-during Flyway init on a cold database), Render keeps serving the previous successful deploy and does
+the code (for example, a free database waking from inactivity), Render keeps serving the previous
+successful deploy and does
 not cut over traffic; retry with `render deploys create <service-id> --commit <sha>` (Render CLI,
 authenticated separately) or from the Render dashboard.
 
 Do not schedule synthetic traffic to keep this free demo awake. A health request opens the
-PostgreSQL datasource, so recurring pings prevent both Render and Neon from scaling to zero and can
-exhaust Neon's compute-unit-hour allowance even when database storage is tiny. The former
+PostgreSQL datasource, so recurring pings prevent free services from idling and can exhaust compute
+allowances even when database storage is tiny. The former
 `keep-render-warm.yml` schedule was removed after this caused the October 2026 outage. Let the demo
 sleep and use the manual checks below only when needed. A cold start can take 90+ seconds to return
 `200`, which is expected for this disposable free-tier environment.
@@ -240,8 +240,8 @@ rg -o 'assets/index-[A-Za-z0-9_-]+\.(js|css)' /tmp/joblens-demo-setup.html
 Expected evidence is health status `UP`, HTTP 200 for `/setup`, a workspace cookie containing
 `Secure`, `HttpOnly`, and `SameSite=Lax`, and content-hashed JavaScript/CSS asset paths that return
 HTTP 200. A Free Render service sleeps after 15 idle minutes, so its first request can take about one
-minute before application startup begins. Neon must also be allowed to scale to zero between demo
-sessions so compute usage remains compatible with its free allowance. Under Render's exact 0.1 CPU
+minute before application startup begins. Aiven may also power off after inactivity; allow both
+services to idle between demo sessions. Under Render's exact 0.1 CPU
 and 512 MB limits, the local release smoke test measured a 193-second JobLens cold start; allow three
 to four minutes before treating the first request as failed. Treat that delay and occasional
 restarts as expected demo behavior.
@@ -253,7 +253,7 @@ logs for startup/migration failures without copying secrets or résumé content 
 To roll back application code, either use Render **Deploys → Rollback** to the prior successful
 image, or push a revert commit to `main` and let the pipeline redeploy it (preferred, since it keeps
 `main` and the live service in sync and re-runs the test gate). Confirm `/actuator/health` again
-either way. D3 adds no schema migration. Before moving providers, export Neon
+either way. D3 adds no schema migration. Before moving providers, export Aiven
 with standard PostgreSQL tools and restore it into the destination; JobLens remains plain
 JDBC/PostgreSQL/Flyway and the same Docker artifact can later run on AWS.
 

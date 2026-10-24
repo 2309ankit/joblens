@@ -13,23 +13,27 @@ evidence and wording from their original milestone unless they explicitly say th
 
 ### Free-demo quota incident — 2026-10-24 (Singapore)
 
-The Render service is unable to start because Neon rejects database connections with SQL state
-`53000` after the project reached 110.46 CU-hours. Storage is only 0.08 GB; this is a compute quota
-incident. Repeated `/actuator/health` probes kept waking Render and opening the PostgreSQL datasource,
-preventing Neon from scaling to zero. The GitHub `keep-render-warm.yml` workflow was disabled
-remotely (GitHub reports `disabled_manually`) and removed from the repository. README and D3
-operations now explicitly require allowing both free services to sleep. Recovery requires Neon's
-quota to reset or sufficient paid capacity.
+Neon rejected database connections with SQL state `53000` after the project reached 110.46 CU-hours.
+Storage was only 0.08 GB; this was a compute quota incident. Repeated `/actuator/health` probes kept
+waking Render and opening the PostgreSQL datasource, preventing scale-to-zero. The GitHub
+`keep-render-warm.yml` workflow was disabled remotely and removed from the repository.
+
+Recovery is complete on a fresh Aiven Free PostgreSQL 18.6 service in Bangalore. Render uses the
+new TLS JDBC endpoint; the old Neon project remains intact but is disconnected. Deployment
+`dep-dbed0f8m7kps73dgal50` for commit `5b8dacf` validated and applied all 35 Flyway migrations,
+reached `Deploy succeeded | Live`, and returned `UP` from the public health endpoint. The new
+database is empty, so prior anonymous workspaces and demo data were not migrated.
 
 UptimeRobot monitor 804111686 was the second five-minute keep-alive source. It is now paused and was
 verified in the dashboard (`Paused`, `Resume`, and `Monitor paused!`). Do not re-enable recurring
-health probes on the free Neon project.
+health probes on the free demo. Aiven and Render must be allowed to idle; availability is cold-start
+demo availability, not always-on hosting.
 
 HACKATHON-UI-02 is locally complete: the setup and guide copy now communicate evidence, correction,
 multi-market discovery and explainable ranking; compressed display typography and visual surfaces
 received a focused polish pass. All 27 frontend tests, Vite production build, clean Docker image,
-local PostgreSQL health check, and desktop Chrome checks passed. Do not deploy until Neon can accept
-connections again.
+local PostgreSQL health check, and desktop Chrome checks passed. The GitHub gate and live Aiven-backed
+Render deployment also passed, and the new setup screen was visually verified at the public URL.
 
 ### Hackathon preparation — 2026-09-29 (Singapore)
 

@@ -1,6 +1,6 @@
 # D3 Free Demo Deployment
 
-Status: **COMPLETE for the disposable demo boundary; last health verification 2026-09-15**.
+Status: **COMPLETE for the disposable demo boundary; last health verification 2026-10-24**.
 
 Requirement ID: `D3-DEMO-DEPLOY-01`
 
@@ -12,8 +12,8 @@ This checkpoint deploys the existing modular monolith as a disposable demonstrat
 does not satisfy the S6 production-platform gate or authorize real-user data.
 
 The actor is the product owner or an invited evaluator using synthetic or redacted résumé content.
-The successful outcome is a public HTTPS Render URL in Singapore, backed by a Neon PostgreSQL 17
-database in Singapore, that starts from the repository, applies Flyway migrations, reports healthy,
+The successful outcome is a public HTTPS Render URL in Singapore, backed by an external free
+PostgreSQL service, that starts from the repository, applies Flyway migrations, reports healthy,
 and serves the JobLens setup surface.
 
 ## Acceptance criteria
@@ -24,14 +24,14 @@ and serves the JobLens setup surface.
 2. A checked-in Render Blueprint defines exactly one Singapore Free web service, deploys the Docker
    image with controlled manual promotion, uses `/actuator/health` for health checks, and contains no
    database or provider credentials.
-3. Runtime configuration accepts a Neon PostgreSQL JDBC URL, username, and password exclusively
-   through environment variables. TLS is required by the supplied Neon connection URL. The Render
+3. Runtime configuration accepts a PostgreSQL JDBC URL, username, and password exclusively through
+   environment variables. TLS is required by the supplied connection URL. The Render
    process uses a bounded JDBC pool suitable for the free database and a JVM memory policy suitable
    for a 512 MB container.
 4. The externally reachable deployment returns HTTP 200 with `UP` from `/actuator/health`, serves
    `/setup`, loads its content-hashed React assets, and issues the anonymous development-workspace
    cookie with `Secure`, `HttpOnly`, and `SameSite=Lax` attributes.
-5. A fresh Neon database applies every Flyway migration through V34 successfully. No manual schema
+5. A fresh database applies every Flyway migration through V35 successfully. No manual schema
    edits or seed data are required.
 6. The operator runbook documents initial deployment, safe secret entry, smoke verification,
    expected cold starts, free-tier limits, database-size inspection, rollback, and migration seams.
@@ -47,7 +47,7 @@ Evaluator browser
 Render Free web service, Singapore
       | PostgreSQL JDBC with TLS
       v
-Neon Free PostgreSQL 17, Singapore
+Aiven Free PostgreSQL 18.6, Bangalore
 ```
 
 - The Spring Boot process continues to own the React bundle, MVC/API surface, Flyway, and explicitly
@@ -84,14 +84,14 @@ Neon Free PostgreSQL 17, Singapore
 - A process restart can resume existing Spring Batch work according to its current database
   checkpoints, but free instances can be interrupted and are not an availability commitment.
 - Do not use scheduled health probes to simulate an always-on service. Actuator's database health
-  check opens a PostgreSQL connection, so recurring probes can keep Neon compute active and exhaust
-  its free compute-unit-hour quota. The October 2026 incident reached 110.46 CU-hours while storing
-  only 0.08 GB; the GitHub keep-warm schedule was disabled and removed. Let both services scale to
-  zero, or move both runtime and database to capacity appropriate for an always-on availability
-  requirement.
+  check opens a PostgreSQL connection, so recurring probes can keep database compute active and
+  exhaust a free allowance. The October 2026 Neon incident reached 110.46 CU-hours while
+  storing only 0.08 GB; the GitHub keep-warm schedule was disabled and removed, and the UptimeRobot
+  monitor was paused. Let both services idle, or move both runtime and database to capacity
+  appropriate for an always-on availability requirement.
 - Application rollback uses Render's retained prior image after confirming that its Flyway version is
   compatible. D3 introduces no schema migration, so rollback to the pre-D3 application is data-safe.
-- Neon Free is a demo datastore with limited restore history, not a backup policy. Database contents
+- Aiven Free is a demo datastore with limited capacity, not a backup policy. Database contents
   are disposable. Export before any provider or plan migration.
 
 ## Explicit exclusions
@@ -106,7 +106,7 @@ Neon Free PostgreSQL 17, Singapore
 
 ## Completion evidence
 
-D3 is complete for the stated disposable-demo boundary. Local release checks and remote Render/Neon
-smoke evidence are recorded in `BUILD_PROGRESS.md`; the latest implementation deployment
-`dep-dak1lf8jo6nc73b5evpg` served commit `65604e1` and returned health `UP` on 2026-09-15.
+D3 is complete for the stated disposable-demo boundary. Local release checks and remote Render/Aiven
+smoke evidence are recorded in `BUILD_PROGRESS.md`; deployment `dep-dbed0f8m7kps73dgal50` served
+commit `5b8dacf`, applied Flyway V1-V35 to PostgreSQL 18.6, and returned health `UP` on 2026-10-24.
 This evidence does not satisfy the S6 production-platform gate.
