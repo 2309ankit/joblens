@@ -217,10 +217,12 @@ during Flyway init on a cold database), Render keeps serving the previous succes
 not cut over traffic; retry with `render deploys create <service-id> --commit <sha>` (Render CLI,
 authenticated separately) or from the Render dashboard.
 
-`.github/workflows/keep-render-warm.yml` pings `/actuator/health` every 10 minutes to reduce how
-often the free-tier instance falls asleep between visits. GitHub's scheduled-workflow timing is not
-guaranteed to the minute, so the demo can still cold-sleep occasionally regardless; a cold start can
-take 90+ seconds to return `200`, which is expected, not a failure.
+Do not schedule synthetic traffic to keep this free demo awake. A health request opens the
+PostgreSQL datasource, so recurring pings prevent both Render and Neon from scaling to zero and can
+exhaust Neon's compute-unit-hour allowance even when database storage is tiny. The former
+`keep-render-warm.yml` schedule was removed after this caused the October 2026 outage. Let the demo
+sleep and use the manual checks below only when needed. A cold start can take 90+ seconds to return
+`200`, which is expected for this disposable free-tier environment.
 
 ### 4. Verify and operate the demo
 
@@ -238,10 +240,11 @@ rg -o 'assets/index-[A-Za-z0-9_-]+\.(js|css)' /tmp/joblens-demo-setup.html
 Expected evidence is health status `UP`, HTTP 200 for `/setup`, a workspace cookie containing
 `Secure`, `HttpOnly`, and `SameSite=Lax`, and content-hashed JavaScript/CSS asset paths that return
 HTTP 200. A Free Render service sleeps after 15 idle minutes, so its first request can take about one
-minute before application startup begins. Under Render's exact 0.1 CPU and 512 MB limits, the local
-release smoke test measured a 193-second JobLens cold start; allow three to four minutes before
-treating the first request as failed. Treat that delay and occasional restarts as expected demo
-behavior.
+minute before application startup begins. Neon must also be allowed to scale to zero between demo
+sessions so compute usage remains compatible with its free allowance. Under Render's exact 0.1 CPU
+and 512 MB limits, the local release smoke test measured a 193-second JobLens cold start; allow three
+to four minutes before treating the first request as failed. Treat that delay and occasional
+restarts as expected demo behavior.
 
 Keep **Pages per source** at `1` and traffic low. Provider calls and Batch work still share this one
 small web process; worker separation and durable admission control remain S2/S3 work. Check Render

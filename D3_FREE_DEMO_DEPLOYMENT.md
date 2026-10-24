@@ -83,6 +83,12 @@ Neon Free PostgreSQL 17, Singapore
   new instance. The operator inspects sanitized Render logs and corrects environment configuration.
 - A process restart can resume existing Spring Batch work according to its current database
   checkpoints, but free instances can be interrupted and are not an availability commitment.
+- Do not use scheduled health probes to simulate an always-on service. Actuator's database health
+  check opens a PostgreSQL connection, so recurring probes can keep Neon compute active and exhaust
+  its free compute-unit-hour quota. The October 2026 incident reached 110.46 CU-hours while storing
+  only 0.08 GB; the GitHub keep-warm schedule was disabled and removed. Let both services scale to
+  zero, or move both runtime and database to capacity appropriate for an always-on availability
+  requirement.
 - Application rollback uses Render's retained prior image after confirming that its Flyway version is
   compatible. D3 introduces no schema migration, so rollback to the pre-D3 application is data-safe.
 - Neon Free is a demo datastore with limited restore history, not a backup policy. Database contents

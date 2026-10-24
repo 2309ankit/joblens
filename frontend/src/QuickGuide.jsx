@@ -37,12 +37,12 @@ export function QuickGuide() {
       <button className="quick-guide-close" aria-label="Close quick guide" onClick={dismiss}><X size={20} aria-hidden="true" /></button>
       <span className="quick-guide-mark"><Sparkles size={24} aria-hidden="true" /></span>
       <p className="eyebrow">Welcome to JobLens</p>
-      <h2 id="quick-guide-title">Your next role starts here.</h2>
-      <p id="quick-guide-description">Three simple steps. Your search, your pace.</p>
+      <h2 id="quick-guide-title">From resume to explainable matches.</h2>
+      <p id="quick-guide-description">Three focused steps, with every important decision visible to you.</p>
       <ol className="quick-guide-steps">
-        <li><FileText size={20} aria-hidden="true" /><div><h3>1. Add your resume</h3><p>Upload it to build your profile.</p></div></li>
-        <li><SlidersHorizontal size={20} aria-hidden="true" /><div><h3>2. Make it yours</h3><p>Review your skills, choose roles and locations, then activate.</p></div></li>
-        <li><Bookmark size={20} aria-hidden="true" /><div><h3>3. Explore & save</h3><p>Browse your matches and track favourites in My list.</p></div></li>
+        <li><FileText size={20} aria-hidden="true" /><div><h3>1. Add your resume</h3><p>JobLens extracts bounded evidence without retaining the original file.</p></div></li>
+        <li><SlidersHorizontal size={20} aria-hidden="true" /><div><h3>2. Make it yours</h3><p>Correct the evidence, then choose roles and search markets.</p></div></li>
+        <li><Bookmark size={20} aria-hidden="true" /><div><h3>3. Explore & save</h3><p>Compare ranked matches, inspect why, and track the roles you want.</p></div></li>
       </ol>
       <button className="button primary quick-guide-done" autoFocus onClick={dismiss}>Got it, let’s go <ArrowRight size={16} aria-hidden="true" /></button>
       <p className="quick-guide-hint">Need a reminder? Open Quick guide anytime.</p>

@@ -11,6 +11,40 @@ Spring Batch is retained for durable ingestion and reprocessing; it is not the p
 The mandatory engineering lifecycle and review gates are defined in
 `ENGINEERING_STANDARDS.md`. V1 identifies the release line; it does not claim launch readiness.
 
+## D3-QUOTA-01 — free demo compute-quota outage (2026-10-24)
+
+- The public demo failed to start because Neon rejected PostgreSQL authentication with SQL state
+  `53000`: the account or project had exceeded its quota. Render then exited the application during
+  Flyway initialization and repeated instance restarts; the GitHub keep-warm runs timed out because
+  no healthy application could answer.
+- Neon usage supplied by the owner showed 110.46 CU-hours, 0.08 GB storage, 0 GB history, and
+  0.02 GB network transfer. Compute, not storage, exhausted the free allowance.
+- Root cause: recurring `/actuator/health` probes wake the Render process and open the PostgreSQL
+  datasource. The GitHub ten-minute schedule, plus the separately configured five-minute
+  UptimeRobot monitor, attempted to keep both free services continuously active. That operating
+  model contradicts scale-to-zero free-tier capacity.
+- The GitHub workflow was disabled remotely, and its scheduled workflow definition was removed from
+  the repository. UptimeRobot monitor 804111686 was paused and verified through its dashboard. The
+  runbook now requires allowing Render and Neon to sleep; both recurring health-probe sources are off.
+- Recovery still depends on Neon restoring connection eligibility through quota reset or a plan with
+  sufficient compute capacity. No application code, schema, credentials, billing, or user data were
+  changed by this incident fix.
+
+## HACKATHON-UI-02 — focused submission polish (2026-10-24)
+
+- Reframed the setup hero and first-visit guide around JobLens's differentiators: resume evidence,
+  user correction, multi-market discovery, and explainable ranking. The featured-result copy now
+  describes the strongest qualifying result instead of calling a low numeric score high-ranking.
+- Reduced the most compressed display typography, added restrained surface depth and gradients,
+  clarified active navigation, and softened card hover motion without changing the information
+  architecture, API behavior, profile workflow, or stored data.
+- All 27 frontend tests and the production Vite build passed. A clean Docker image built successfully,
+  the PostgreSQL-backed local application reported `UP`, and Chrome visual checks passed for the
+  first-visit guide, profile setup hero, and populated dashboard at the desktop viewport.
+- Public deployment is intentionally pending because the Neon project has exhausted its compute
+  quota. Pushing this change while the database rejects connections would only trigger another
+  failed Render startup.
+
 ## HACKATHON-01 — submission preparation and live verification (2026-09-29)
 
 - HACKATHON-UI-01 subsequently approved and locally completed: added `AiEvidence.jsx` and six

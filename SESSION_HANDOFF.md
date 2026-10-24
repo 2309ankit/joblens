@@ -11,6 +11,26 @@ evidence and wording from their original milestone unless they explicitly say th
 
 ## 1. Resume checkpoint
 
+### Free-demo quota incident — 2026-10-24 (Singapore)
+
+The Render service is unable to start because Neon rejects database connections with SQL state
+`53000` after the project reached 110.46 CU-hours. Storage is only 0.08 GB; this is a compute quota
+incident. Repeated `/actuator/health` probes kept waking Render and opening the PostgreSQL datasource,
+preventing Neon from scaling to zero. The GitHub `keep-render-warm.yml` workflow was disabled
+remotely (GitHub reports `disabled_manually`) and removed from the repository. README and D3
+operations now explicitly require allowing both free services to sleep. Recovery requires Neon's
+quota to reset or sufficient paid capacity.
+
+UptimeRobot monitor 804111686 was the second five-minute keep-alive source. It is now paused and was
+verified in the dashboard (`Paused`, `Resume`, and `Monitor paused!`). Do not re-enable recurring
+health probes on the free Neon project.
+
+HACKATHON-UI-02 is locally complete: the setup and guide copy now communicate evidence, correction,
+multi-market discovery and explainable ranking; compressed display typography and visual surfaces
+received a focused polish pass. All 27 frontend tests, Vite production build, clean Docker image,
+local PostgreSQL health check, and desktop Chrome checks passed. Do not deploy until Neon can accept
+connections again.
+
 ### Hackathon preparation — 2026-09-29 (Singapore)
 
 The owner authorized demo verification, license/README preparation, and video/Devpost preparation.
@@ -29,8 +49,8 @@ provenance/explanations and per-source query-planning rationale. All 27 frontend
 and desktop browser checks pass. See `HACKATHON_AI_EVIDENCE_UI.md`. Public deployment remains open;
 do not record the deployed demo as showing this UI until release is verified.
 
-UptimeRobot monitor 804111686 was created for `/actuator/health` at five-minute intervals; its own
-successful probes remain to be checked before disabling the old GitHub keep-alive workflow.
+The UptimeRobot and GitHub keep-alive notes in this dated checkpoint are superseded by the
+2026-10-24 quota-incident checkpoint above.
 The user-owned `.neon` and `LIVE_ACCEPTANCE_2026_09_18.md` remain untouched.
 
 ### Current build checkpoint — 2026-09-17 (Singapore)
