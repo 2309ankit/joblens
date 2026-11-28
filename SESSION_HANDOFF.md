@@ -11,6 +11,25 @@ evidence and wording from their original milestone unless they explicitly say th
 
 ## 1. Resume checkpoint
 
+### CONTRACT-PAYPAL-01 local feature branch — 2026-10-27 (Singapore)
+
+The owner approved a modular, non-breaking PayPal + AI Contract Mode. Work is local and uncommitted
+on `feature/paypal-contract-mode` from `edaef82`; it is disabled by default and not deployed. The new
+`contracting` package, React component, and Flyway V36/V37 tables are isolated from existing discovery,
+ranking, lifecycle transitions, and follow-ups. Existing application/reminder loading survives an
+optional Contract Mode endpoint failure.
+
+The workflow is proposal generation → explicit saved review → PayPal sandbox invoice creation →
+separate send → verified webhook state. AI cannot set price or legal/payment terms. The PayPal client
+rejects live endpoints; no real-money action is supported. The full regression passes 222 Java and
+31 React tests with PostgreSQL 17/Flyway V37, and the Vite build and desktop Chrome enabled-state
+review pass. PayPal developer sandbox credentials, a live sandbox invoice/payment loop, commit/PR,
+and deploy are still open. See `PAYPAL_CONTRACT_MODE.md` for exact configuration and acceptance
+boundaries.
+
+Do not paste PayPal secrets into chat or commit them. The user-owned `.neon` and
+`LIVE_ACCEPTANCE_2026_09_18.md` remain untouched.
+
 ### Free-demo quota incident — 2026-10-24 (Singapore)
 
 Neon rejected database connections with SQL state `53000` after the project reached 110.46 CU-hours.

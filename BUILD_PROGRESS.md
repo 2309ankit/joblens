@@ -11,6 +11,60 @@ Spring Batch is retained for durable ingestion and reprocessing; it is not the p
 The mandatory engineering lifecycle and review gates are defined in
 `ENGINEERING_STANDARDS.md`. V1 identifies the release line; it does not claim launch readiness.
 
+## APP-AGENT-02 — cached evidence-backed cover letters (2026-11-29)
+
+- Added explicit cover-letter detection and generation to the default-off Manifest V3 development
+  extension. The user receives a preview and downloads a verified PDF for manual attachment; no file
+  is silently selected and no application is submitted.
+- A PostgreSQL V38 cache reserves one workspace/profile/page/model/prompt identity before the Nebius
+  call. Duplicate active reservations cannot spend another call, completed drafts are reused, and
+  failed or stale reservations can be reclaimed. Full job text is hashed rather than retained.
+- Every generated paragraph must cite exact confirmed candidate facts and exact excerpts from the
+  bounded job text. Unknown evidence and malformed or oversized output fail closed. PDF generation
+  is dependency-free and the resulting file is parsed back with Tika before download.
+- Verification passed: focused provider, controller, PDF, PostgreSQL cache/ownership, and migration
+  tests; 4 extension tests plus JavaScript syntax checks; and the full regression with 236 Java and
+  31 React tests. The existing frontend audit still reports 2 moderate and 2 high dependency
+  findings. Real Nebius acceptance is blocked locally because no Nebius key/model is configured;
+  production rollout and application submission are not claimed. See `APPLICATION_AGENT_02.md`.
+
+## APP-AGENT-01 — bounded Finish Form foundation (2026-11-29)
+
+- Added a default-off, local-development Chrome Manifest V3 extension and an isolated
+  `applicationagent` backend module. One explicit **Finish Form** click inventories a bounded set of
+  editable controls, requests one guarded Nebius plan, and applies only validated text, selection,
+  and checkbox actions. It never submits, navigates, uploads a file, enters a password, or handles a
+  CAPTCHA.
+- The backend requires an active JobLens workspace profile and sends bounded page/form data plus
+  structured confirmed candidate facts—not resume bytes or browser credentials. Strict response
+  validation rejects unknown fields, unsupported actions, invalid options, protected/legal answers,
+  and over-limit values. Demographic, disability, criminal, salary, visa, sponsorship,
+  work-authorization, consent, and declaration questions remain explicit user decisions.
+- Verification passed: 7 focused application-agent Java tests, 3 extension unit tests, and the full
+  regression with 228 Java and 31 React tests. Live Nebius/browser acceptance, cookie continuity,
+  production enablement, submission, cover letters, durable sessions, and token reservation are not
+  claimed. See `APPLICATION_AGENT_01.md`.
+
+## CONTRACT-PAYPAL-01 — modular Contract Mode (2026-10-27)
+
+- Owner-approved outcome: turn one saved freelance/contract opportunity into an explainable
+  AI-assisted proposal, a separately created and sent PayPal sandbox invoice, and verified payment
+  status. The module must not disrupt existing search, ranking, applications, or follow-ups.
+- Added an isolated `contracting` backend package, `ContractMode.jsx`, internal `/api` endpoints, and
+  Flyway V36/V37 tables. Both feature flags default to false; existing application/reminder loading is
+  independent of optional Contract Mode configuration. No existing lifecycle state or table was
+  changed.
+- AI structures only evidence-backed deliverables. The user owns total/currency and must persist an
+  explicit proposal review before invoice creation. Invoice creation and send are separate actions.
+- The adapter accepts only PayPal's sandbox host (plus loopback tests), caches OAuth tokens, supplies
+  stable request IDs, sanitizes provider errors, verifies webhook signatures, records hashed
+  idempotent event evidence, and prevents late events from regressing `PAID` state.
+- Focused verification passed against PostgreSQL 17/Flyway V37 and mock AI/PayPal servers. The full
+  regression passed 222 Java and 31 React tests with zero failures/errors/skips; the production Vite
+  build passed. Desktop Chrome verified the enabled entry panel and safe unavailable states with no
+  provider call. No PayPal credential, live sandbox request, commit, push, merge, or deploy is
+  claimed. See `PAYPAL_CONTRACT_MODE.md`.
+
 ## D3-QUOTA-01 — free demo compute-quota outage (2026-10-24)
 
 - The public demo failed to start because Neon rejected PostgreSQL authentication with SQL state

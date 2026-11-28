@@ -17,6 +17,9 @@ export function displayMessage(error) {
     if (error.code === 'INVALID_PROFILE_REQUEST') {
       return error.message || 'Review the highlighted profile fields and try again.';
     }
+    if (error.code?.startsWith('CONTRACT_MODE_')) {
+      return error.message || 'Contract Mode could not complete that step.';
+    }
   }
   return 'JobLens could not complete that request. Try again or review the latest source run.';
 }

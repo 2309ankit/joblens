@@ -1,0 +1,87 @@
+# APP-AGENT-01 — bounded Finish Form foundation
+
+Status: **selected first slice; local development only**
+
+## Requirement
+
+An active JobLens workspace user can install a development Chrome extension, open a job-application
+form, and choose **Finish Form**. The extension sends a compact description of the current page to a
+guarded Nebius planner, applies only validated non-submitting field actions, and shows which questions
+still require the user. This creates the safe execution boundary needed before cover-letter generation
+or multi-page automation is introduced.
+
+The current `SYSTEM_DESIGN.md` correctly describes the deployed JobLens baseline as not being an
+automatic application bot. This owner-selected experiment is therefore default-off, local-only, and
+does not change the deployed product claim.
+
+## Actor and authorization boundary
+
+- Actor: the user who explicitly clicks **Finish Form** on the current browser tab.
+- Workspace: the backend resolves the existing JobLens workspace cookie and requires an active
+  candidate profile.
+- Provider: Nebius receives bounded form labels/options, bounded job text, and structured confirmed
+  candidate facts. It never receives original resume bytes or browser credentials.
+- The extension never clicks a final submit control. Final submission remains a separate explicit
+  user action.
+
+## Acceptance criteria
+
+1. A Manifest V3 Chrome extension injects one keyboard-accessible **Finish Form** control on pages
+   containing an editable form and reports idle, working, needs-review, complete, and error states.
+2. Clicking the control captures at most the configured number of fields. Password, hidden, file,
+   submit, reset, and button values are excluded; the snapshot contains labels, types, required state,
+   whether a value exists, and bounded select/radio options.
+3. `POST /api/application-agent/plan` is disabled by default, requires an active workspace candidate
+   profile, bounds page/job/form input, and makes at most one Nebius completion call per request.
+4. The Nebius response is strict JSON. The backend rejects unknown field IDs, unsupported actions,
+   invalid select options, excessive actions, oversized values, and attempts to submit or upload.
+5. The extension executes only `SET_TEXT`, `SELECT`, and `CHECK`; `REQUEST_USER` is displayed and
+   `COMPLETE` ends the pass. It never submits a form, uploads a file, enters a password, or solves a
+   CAPTCHA.
+6. Token usage returned by Nebius is visible in the extension status. Full resume text, completed
+   page sections, binary documents, and screenshots are not sent in this slice.
+7. Java provider/validation/controller tests, extension unit tests, Spotless, and `git diff --check`
+   pass.
+
+## Explicit exclusions
+
+- final application submission;
+- cover-letter generation, rendering, caching, or upload (`APP-AGENT-02` candidate);
+- multi-page autonomous loops, retries, durable sessions, daily token reservation, or cancellation;
+- CAPTCHA, login, password, demographic/self-disclosure, criminal-history, disability, salary, visa,
+  sponsorship, or legal-declaration automation;
+- production deployment, Chrome Web Store publication, or use with real personal data;
+- changes to Contract Mode, discovery, ranking, lifecycle transitions, or Flyway schema.
+
+## Token and failure contract
+
+- DOM-first field inventory; no screenshot in this slice.
+- Job text and field/option counts are hard bounded before serialization.
+- The planner receives structured candidate facts instead of resume bytes.
+- One completion, temperature zero, thinking disabled, strict JSON response, bounded output tokens.
+- Invalid/provider responses fail closed with a stable error and no browser actions.
+- Rollback is disabling the feature flag or removing the unpacked extension; no data migration exists.
+
+## Local development check
+
+1. Supply `NEBIUS_API_KEY` and `NEBIUS_APPLICATION_AGENT_MODEL`, then start JobLens with
+   `JOBLENS_APPLICATION_AGENT_ENABLED=true`. Keep secrets in the runtime environment, never in the
+   extension or repository.
+2. In Chrome's extension manager, enable developer mode and load the repository's
+   `browser-extension/` directory as an unpacked extension.
+3. Open the extension options and retain `http://localhost:8080` while the local JobLens backend is
+   running. Test only with a synthetic application fixture during this milestone.
+
+No live browser/provider acceptance has been performed. In particular, cookie/workspace continuity
+from a Manifest V3 service worker to the local JobLens backend still requires browser verification
+before this slice may be described as end-to-end working.
+
+## Follow-on division
+
+1. **APP-AGENT-01:** constrained planner and single-page extension executor.
+2. **APP-AGENT-02:** evidence-backed cover-letter tool, cache identity, PDF render/verification, and
+   explicit upload action.
+3. **APP-AGENT-03:** durable multi-page sessions, per-session/daily token reservation, pause/resume,
+   audit history, and recovery.
+4. **APP-AGENT-04:** reviewed adapters and acceptance fixtures for Apple, Greenhouse, Lever, Ashby,
+   and Workday, followed by a separate distribution/security decision.

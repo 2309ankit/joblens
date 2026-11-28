@@ -1,0 +1,83 @@
+#joblens-finish-form {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483647;
+  width: min(340px, calc(100vw - 40px));
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  background: #111827;
+  color: #f9fafb;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.34);
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+#joblens-finish-form-control,
+#joblens-create-cover-letter,
+#joblens-finish-form-panel button {
+  width: 100%;
+  min-height: 42px;
+  border: 0;
+  border-radius: 11px;
+  background: #3b82f6;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#joblens-finish-form-control:focus-visible,
+#joblens-create-cover-letter:focus-visible,
+#joblens-finish-form-panel button:focus-visible {
+  outline: 3px solid #bfdbfe;
+  outline-offset: 3px;
+}
+
+#joblens-finish-form-control:disabled,
+#joblens-create-cover-letter:disabled,
+#joblens-finish-form-panel button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+#joblens-create-cover-letter {
+  margin-top: 8px;
+  background: #0f766e;
+}
+
+#joblens-finish-form button[hidden] {
+  display: none;
+}
+
+#joblens-finish-form-panel {
+  margin-top: 10px;
+  white-space: pre-wrap;
+  color: #d1d5db;
+}
+
+#joblens-finish-form-panel[data-state="error"] {
+  color: #fecaca;
+}
+
+#joblens-finish-form-panel[data-state="review"] {
+  color: #fde68a;
+}
+
+.joblens-cover-letter-preview {
+  max-height: 220px;
+  overflow: auto;
+  margin: 8px 0;
+  padding: 8px;
+  white-space: pre-wrap;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  background: #1f2937;
+  color: #f8fafc;
+}
+
+#joblens-finish-form-panel span {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+}

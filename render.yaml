@@ -19,6 +19,12 @@ services:
         value: "5"
       - key: JOBLENS_DB_MINIMUM_IDLE
         value: "0"
+      - key: JOBLENS_CONTRACT_MODE_ENABLED
+        value: "false"
+      - key: JOBLENS_PAYPAL_ENABLED
+        value: "false"
+      - key: PAYPAL_BASE_URL
+        value: https://api-m.sandbox.paypal.com
       - key: JAVA_TOOL_OPTIONS
         value: -XX:+UseSerialGC -XX:InitialRAMPercentage=20.0 -XX:MaxRAMPercentage=60.0 -XX:+ExitOnOutOfMemoryError
       - key: JOBLENS_DB_URL
@@ -26,4 +32,10 @@ services:
       - key: JOBLENS_DB_USERNAME
         sync: false
       - key: JOBLENS_DB_PASSWORD
+        sync: false
+      - key: PAYPAL_CLIENT_ID
+        sync: false
+      - key: PAYPAL_CLIENT_SECRET
+        sync: false
+      - key: PAYPAL_WEBHOOK_ID
         sync: false

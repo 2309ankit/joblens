@@ -32,3 +32,15 @@ export const transitionApplication = (id, status, note = '') => request(`/api/ap
 export const followUps = () => request('/api/follow-ups');
 export const completeFollowUp = (id) => request(`/api/follow-ups/${id}/complete`, { method: 'POST' });
 export const refreshFollowUps = () => request(`/api/batch/follow-ups/run?businessDate=${new Date().toISOString().slice(0, 10)}`, { method: 'POST' });
+export const contractMode = () => request('/api/contract-mode');
+export const contractProposals = () => request('/api/contract-proposals');
+export const createContractProposal = (applicationId, totalAmount, currencyCode) => request(`/api/applications/${applicationId}/contract-proposals`, {
+  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ totalAmount, currencyCode }),
+});
+export const updateContractProposal = (proposalId, proposal) => request(`/api/contract-proposals/${proposalId}`, {
+  method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(proposal),
+});
+export const createPayPalInvoice = (proposalId, recipientEmail) => request(`/api/contract-proposals/${proposalId}/paypal-invoice`, {
+  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ recipientEmail }),
+});
+export const sendPayPalInvoice = (proposalId) => request(`/api/contract-proposals/${proposalId}/paypal-invoice/send`, { method: 'POST' });
