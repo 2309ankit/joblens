@@ -18,8 +18,7 @@
   ]);
 
   const controls = editableControls();
-  const coverLetterAvailable = hasCoverLetterCue();
-  if ((!controls.length && !coverLetterAvailable) || document.getElementById(CONTROL_ID)) return;
+  if (!controls.length || document.getElementById(CONTROL_ID)) return;
   const indexed = indexControls(controls);
   const button = document.createElement("button");
   button.id = CONTROL_ID;
@@ -28,13 +27,6 @@
   button.hidden = !controls.length;
   button.setAttribute("aria-describedby", PANEL_ID);
   button.addEventListener("click", () => finishForm(button, indexed));
-
-  const coverLetterButton = document.createElement("button");
-  coverLetterButton.id = "joblens-create-cover-letter";
-  coverLetterButton.type = "button";
-  coverLetterButton.textContent = "Create Cover Letter";
-  coverLetterButton.hidden = !coverLetterAvailable;
-  coverLetterButton.addEventListener("click", () => createCoverLetter(coverLetterButton));
 
   const panel = document.createElement("div");
   panel.id = PANEL_ID;
@@ -45,7 +37,7 @@
   const container = document.createElement("aside");
   container.id = "joblens-finish-form";
   container.setAttribute("aria-label", "JobLens application agent");
-  container.append(button, coverLetterButton, panel);
+  container.append(button, panel);
   document.documentElement.append(container);
 
   async function finishForm(trigger, indexedControls) {
@@ -77,94 +69,6 @@
       renderResult(plan, applied, review);
     } catch (error) {
       const message = error instanceof Error ? error.message : "The application agent failed";
-      setPanel(`Stopped safely: ${message.slice(0, 300)}`, "error");
-    } finally {
-      trigger.disabled = false;
-    }
-  }
-
-  async function createCoverLetter(trigger) {
-    trigger.disabled = true;
-    setPanel("Working… JobLens is preparing an evidence-backed draft.", "working");
-    const snapshot = core.buildSnapshot(
-      {
-        url: location.href,
-        title: document.title,
-        jobText: document.body?.innerText || ""
-      },
-      []
-    );
-    try {
-      const response = await chrome.runtime.sendMessage({
-        type: "JOBLENS_CREATE_COVER_LETTER",
-        snapshot
-      });
-      if (!response?.ok) {
-        throw new Error(response?.error || "The cover-letter tool returned no draft");
-      }
-      renderCoverLetter(response.plan);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Cover-letter generation failed";
-      setPanel(`Stopped safely: ${message.slice(0, 300)}`, "error");
-    } finally {
-      trigger.disabled = false;
-    }
-  }
-
-  function hasCoverLetterCue() {
-    const fileLabels = [...document.querySelectorAll("input[type='file']")].map(labelFor);
-    return core.hasCoverLetterCue([
-      document.title,
-      ...fileLabels,
-      (document.body?.innerText || "").slice(0, 12000)
-    ]);
-  }
-
-  function renderCoverLetter(draft) {
-    const panel = document.getElementById(PANEL_ID);
-    panel.dataset.state = "review";
-    panel.textContent = "";
-    const heading = document.createElement("strong");
-    heading.textContent = `${draft.cached ? "Cached" : "New"} draft: ${draft.subject}`;
-    const preview = document.createElement("div");
-    preview.className = "joblens-cover-letter-preview";
-    preview.textContent = [
-      draft.salutation,
-      ...(draft.paragraphs || []).map((paragraph) => paragraph.text),
-      draft.closing
-    ].join("\n\n");
-    const download = document.createElement("button");
-    download.type = "button";
-    download.textContent = "Download verified PDF";
-    download.addEventListener("click", () => downloadCoverLetter(download, draft));
-    const note = document.createElement("span");
-    note.textContent = `Review before attaching. ${core.tokenSummary(draft)}`;
-    panel.append(heading, preview, download, note);
-  }
-
-  async function downloadCoverLetter(trigger, draft) {
-    trigger.disabled = true;
-    try {
-      const response = await chrome.runtime.sendMessage({
-        type: "JOBLENS_DOWNLOAD_COVER_LETTER",
-        downloadUrl: draft.downloadUrl
-      });
-      if (!response?.ok) {
-        throw new Error(response?.error || "The PDF could not be downloaded");
-      }
-      const binary = atob(response.plan.base64);
-      const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-      const url = URL.createObjectURL(
-        new Blob([bytes], { type: response.plan.contentType })
-      );
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = draft.filename;
-      anchor.click();
-      URL.revokeObjectURL(url);
-      trigger.textContent = "PDF downloaded";
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "The PDF could not be downloaded";
       setPanel(`Stopped safely: ${message.slice(0, 300)}`, "error");
     } finally {
       trigger.disabled = false;

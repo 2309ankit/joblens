@@ -96,11 +96,5 @@
     return input === null && output === null ? "Tokens unavailable" : `${input ?? "?"} in / ${output ?? "?"} out`;
   }
 
-  function hasCoverLetterCue(values) {
-    return (values || []).some((value) =>
-      /\b(cover|motivation|motivational)\s+letter\b/i.test(bounded(value, 2000))
-    );
-  }
-
-  return { buildSnapshot, executableActions, reviewActions, tokenSummary, hasCoverLetterCue };
+  return { buildSnapshot, executableActions, reviewActions, tokenSummary };
 });

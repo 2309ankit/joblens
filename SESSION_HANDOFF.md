@@ -22,7 +22,8 @@ and PayPal remain disabled.
 
 A single synthetic production Nebius call returned two validated non-submitting form actions with
 464 input and 142 output tokens. A cover-letter request returned HTTP 503 `NOT_CONFIGURED`. The
-unpacked development extension now defaults to the reviewed demo URL at version 0.1.1, but live
+unpacked development extension now defaults to the reviewed demo URL at version 0.1.2 and exposes
+only **Finish Form**, but live
 Chrome cookie/page execution is not claimed because browser access was declined. Reload the unpacked
 extension before attempting a browser check. No Chrome Web Store package or autonomous multi-page
 application flow exists.
