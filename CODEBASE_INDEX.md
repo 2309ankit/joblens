@@ -6,8 +6,8 @@ not a substitute for reading the authoritative requirement, design, progress, an
 ## Freshness
 
 - Indexed on: 2026-11-29
-- Baseline branch: `feature/paypal-contract-mode`
-- Baseline commit: `b003481` (application assistant and Contract Mode implementation)
+- Baseline branch: `main`
+- Baseline commit: `6ad5bfc` (PR #5 application assistant and Contract Mode release)
 - Indexed scope: Git-visible project files returned by `rg --files`; ignored build output, dependency
   directories, Git internals, secrets, and the user-owned untracked `.neon` path are excluded.
 - Before relying on this map, compare `git branch --show-current` and `git rev-parse --short HEAD` to

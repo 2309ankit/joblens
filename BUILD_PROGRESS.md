@@ -28,8 +28,9 @@ The mandatory engineering lifecycle and review gates are defined in
   workspace-authorized download, and a one-page A4 PDF parsed back successfully. Vite 8.4.0 and
   Vitest 5.1.2 clear the prior development-tool advisories; the complete npm audit reports zero
   vulnerabilities. Real Nebius/browser-store acceptance is still blocked because no Nebius
-  key/model or distributable extension is configured; production enablement and application
-  submission are not claimed. See `APPLICATION_AGENT_02.md`.
+  application-agent model acceptance or distributable extension is configured. PR #5 merged and
+  Render deployed the backend/schema default-off; production enablement and application submission
+  are not claimed. See `APPLICATION_AGENT_02.md`.
 
 ## APP-AGENT-01 — bounded Finish Form foundation (2026-11-29)
 
@@ -65,9 +66,20 @@ The mandatory engineering lifecycle and review gates are defined in
 - Focused verification passed against PostgreSQL 17/Flyway V37 and mock AI/PayPal servers. The full
   regression passed 222 Java and 31 React tests with zero failures/errors/skips; the production Vite
   build passed. Desktop Chrome verified the enabled entry panel and safe unavailable states with no
-  provider call. The implementation is committed and pushed on `feature/paypal-contract-mode`; no
-  PayPal credential, live sandbox request, merge, or deployment is claimed. See
-  `PAYPAL_CONTRACT_MODE.md`.
+  provider call. PR #5 merged and deployed the module default-off. The live configuration reports
+  Contract Mode disabled, AI configured, PayPal unconfigured, and sandbox-only behavior. No PayPal
+  credential or live sandbox request is claimed. See `PAYPAL_CONTRACT_MODE.md`.
+
+## APP-AGENT/CONTRACT production release evidence (2026-11-29)
+
+- PR #5 merged as `6ad5bfc`. GitHub Actions run `46273575483` passed its Linux/PostgreSQL test job
+  and only then triggered Render deployment `dep-dc63gtuc6qcc73avqi6g`.
+- Render checked out the merge commit, built the production image, and reached `live`. Aiven
+  PostgreSQL 18.7 validated 38 migrations and applied forward-only V36, V37, and V38 from the
+  previous V35 baseline. The public readiness/liveness endpoint returned `UP`.
+- `GET /api/contract-mode` returned `enabled=false`, `paypalConfigured=false`, and `sandbox=true`.
+  The application assistant also retains its default `enabled=false`; no runtime flag was changed.
+  Deployment therefore proves compatibility and migration health, not real-provider acceptance.
 
 ## D3-QUOTA-01 — free demo compute-quota outage (2026-10-24)
 

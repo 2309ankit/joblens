@@ -1,6 +1,6 @@
 # APP-AGENT-02 — cached evidence-backed cover letters
 
-Status: **selected implementation slice; default-off development feature**
+Status: **implemented and deployed default-off; real-provider/browser distribution acceptance open**
 
 ## Requirement
 

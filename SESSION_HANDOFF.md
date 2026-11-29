@@ -14,10 +14,11 @@ evidence and wording from their original milestone unless they explicitly say th
 ### Application assistant and Contract Mode feature branch — 2026-11-29 (Singapore)
 
 The owner approved the bounded application assistant, cached evidence-backed cover letters, and the
-previously selected modular PayPal + AI Contract Mode on `feature/paypal-contract-mode`. Commits
-`37e094d` and `b003481` are pushed. All three modules remain disabled by default and are not yet
-merged or deployed. Flyway V36/V37 own Contract Mode and V38 owns the cover-letter cache; existing
-discovery, ranking, lifecycle transitions, and follow-ups do not depend on these optional modules.
+previously selected modular PayPal + AI Contract Mode. PR #5 merged to `main` as `6ad5bfc`; GitHub
+Actions run `46273575483` passed before triggering Render deployment
+`dep-dc63gtuc6qcc73avqi6g`. The deployment is live and public health is `UP`. All three modules
+remain disabled by default. Flyway V36/V37 own Contract Mode and V38 owns the cover-letter cache;
+existing discovery, ranking, lifecycle transitions, and follow-ups do not depend on them.
 
 The full clean regression passes 236 Java and 31 React tests with PostgreSQL 17 and all 38 Flyway
 migrations. The extension's 4 unit tests and JavaScript syntax checks pass. A synthetic local live
@@ -25,10 +26,12 @@ run verified guarded provider failure, successful generation, cache reuse, works
 download, and one-page A4 parse-back. Vite 8.4.0 and Vitest 5.1.2 clear the prior development-tool
 advisories; the complete npm audit reports zero vulnerabilities.
 
-Real Nebius acceptance is still unavailable without a runtime API key/model. PayPal developer
-sandbox credentials and a live sandbox invoice/payment loop also remain open. Do not enable either
-feature without those runtime-only secrets and the bounded acceptance described in
-`APPLICATION_AGENT_02.md` and `PAYPAL_CONTRACT_MODE.md`.
+Production Aiven PostgreSQL 18.7 validated all 38 migrations and applied V36-V38 from V35. The live
+Contract Mode configuration reports `enabled=false`, AI configured, PayPal unconfigured, and
+sandbox-only behavior. Real application-agent Nebius acceptance remains open because its runtime
+flag is off and no distributable extension is configured. PayPal developer sandbox credentials and
+a live invoice/payment loop also remain open. Do not enable either feature without the bounded
+acceptance described in `APPLICATION_AGENT_02.md` and `PAYPAL_CONTRACT_MODE.md`.
 
 Do not paste Nebius or PayPal secrets into chat or commit them. The user-owned `.neon` and
 `LIVE_ACCEPTANCE_2026_09_18.md` remain untouched.
