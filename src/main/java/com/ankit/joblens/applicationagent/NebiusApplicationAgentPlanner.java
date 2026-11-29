@@ -22,8 +22,18 @@ public class NebiusApplicationAgentPlanner implements ApplicationAgentPlanner {
   private static final int MAX_OPTION_CHARACTERS = 200;
   private static final int MAX_OPTIONS_PER_FIELD = 40;
   private static final int MAX_ACTION_VALUE_CHARACTERS = 1000;
-  private static final Set<String> PROTECTED_FIELD_TERMS =
+  private static final Set<String> REVIEW_ONLY_FIELD_TERMS =
       Set.of(
+          "first name",
+          "last name",
+          "full name",
+          "email",
+          "e-mail",
+          "phone",
+          "mobile",
+          "street address",
+          "postal code",
+          "zip code",
           "gender",
           "sex",
           "race",
@@ -60,6 +70,8 @@ public class NebiusApplicationAgentPlanner implements ApplicationAgentPlanner {
 
       Rules:
       - Use only supplied candidate facts. Never invent an answer or infer protected information.
+      - REQUEST_USER for identity or contact details that are not present in candidate facts,
+        including name, email, phone, and postal address.
       - REQUEST_USER for demographic, disability, veteran, criminal-history, salary, visa,
         sponsorship, work-authorization, consent, signature, or legal-declaration questions.
       - Never submit, continue, upload a file, enter a password, solve a CAPTCHA, or navigate.
@@ -212,6 +224,7 @@ public class NebiusApplicationAgentPlanner implements ApplicationAgentPlanner {
           fields.stream()
               .collect(java.util.stream.Collectors.toMap(ApplicationFormField::id, field -> field));
       List<ApplicationAgentAction> actions = new ArrayList<>();
+      boolean needsUser = false;
       for (JsonNode actionNode : actionNodes) {
         ApplicationAgentAction.Type type =
             enumValue(ApplicationAgentAction.Type.class, requiredText(actionNode, "type", 30));
@@ -226,7 +239,18 @@ public class NebiusApplicationAgentPlanner implements ApplicationAgentPlanner {
         if (confidence < 0 || confidence > 1) {
           throw providerInvalid("confidence must be between 0 and 1");
         }
+        ApplicationFormField target = fieldById.get(fieldId);
+        if (target != null
+            && type != ApplicationAgentAction.Type.COMPLETE
+            && requiresUserReview(target)) {
+          type = ApplicationAgentAction.Type.REQUEST_USER;
+          value = "";
+          reason =
+              "Review required for protected or unconfirmed personal question: " + target.label();
+          confidence = 1.0;
+        }
         validateAction(type, fieldId, value, fieldById);
+        needsUser |= type == ApplicationAgentAction.Type.REQUEST_USER;
         actions.add(new ApplicationAgentAction(type, fieldId, value, reason, confidence));
       }
       List<String> warnings = new ArrayList<>();
@@ -243,7 +267,7 @@ public class NebiusApplicationAgentPlanner implements ApplicationAgentPlanner {
         }
       }
       return new ApplicationAgentPlan(
-          status,
+          needsUser ? ApplicationAgentPlan.Status.NEEDS_USER : status,
           List.copyOf(actions),
           List.copyOf(warnings),
           properties.model(),
@@ -272,10 +296,8 @@ public class NebiusApplicationAgentPlanner implements ApplicationAgentPlanner {
     if (field == null) {
       throw providerInvalid("An action referenced an unknown field");
     }
-    String normalizedLabel = field.label().toLowerCase(Locale.ROOT);
-    if (type != ApplicationAgentAction.Type.REQUEST_USER
-        && PROTECTED_FIELD_TERMS.stream().anyMatch(normalizedLabel::contains)) {
-      throw providerInvalid("A protected field must be returned as REQUEST_USER");
+    if (type != ApplicationAgentAction.Type.REQUEST_USER && requiresUserReview(field)) {
+      throw providerInvalid("A review-only field must be returned as REQUEST_USER");
     }
     switch (type) {
       case SET_TEXT -> {
@@ -301,6 +323,11 @@ public class NebiusApplicationAgentPlanner implements ApplicationAgentPlanner {
       }
       case COMPLETE -> throw new IllegalStateException("COMPLETE is validated separately");
     }
+  }
+
+  private static boolean requiresUserReview(ApplicationFormField field) {
+    String normalizedLabel = field.label().toLowerCase(Locale.ROOT);
+    return REVIEW_ONLY_FIELD_TERMS.stream().anyMatch(normalizedLabel::contains);
   }
 
   private static <T extends Enum<T>> T enumValue(Class<T> type, String value) {
