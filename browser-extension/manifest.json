@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "JobLens Finish Form (Development)",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Runs one bounded, non-submitting JobLens application-form pass.",
   "permissions": ["storage"],
   "host_permissions": [

@@ -644,17 +644,18 @@ Focused suites:
 
 ## Development application helper
 
-`browser-extension/` contains the default-off Manifest V3 **Finish Form** development extension.
-With `JOBLENS_APPLICATION_AGENT_ENABLED=true`, `NEBIUS_API_KEY`, and
-`NEBIUS_APPLICATION_AGENT_MODEL` supplied to the local backend, it can perform one bounded,
-non-submitting form pass. On pages that explicitly request a cover letter, it can create or reuse an
-evidence-backed draft and download a server-verified PDF for manual review and attachment.
+`browser-extension/` contains the Manifest V3 **Finish Form** development extension. The reviewed
+demo backend enables its bounded, non-submitting form pass; local development instead requires
+`JOBLENS_APPLICATION_AGENT_ENABLED=true`, `NEBIUS_API_KEY`, and
+`NEBIUS_APPLICATION_AGENT_MODEL`. Cover-letter generation has a separate runtime flag and remains
+disabled on the demo.
 
-Load `browser-extension/` as an unpacked extension in Chrome developer mode and keep its backend URL
-at `http://localhost:8080`. The extension never stores the Nebius key, submits an application,
-selects a local file silently, answers protected/legal questions, or solves login/CAPTCHA steps. Use
-only synthetic fixtures until the live-browser acceptance recorded in `APPLICATION_AGENT_02.md` is
-complete.
+Load or reload `browser-extension/` as an unpacked extension in Chrome developer mode. Version 0.1.1
+defaults to `https://joblens-demo.onrender.com`; the options page can switch to
+`http://localhost:8080` for local work. The extension never stores the Nebius key, submits an
+application, selects a local file silently, answers protected/legal questions, or solves
+login/CAPTCHA steps. Use synthetic or redacted data on the public demo. Live extension cookie and
+page execution still require explicit browser acceptance.
 
 ## Troubleshooting
 

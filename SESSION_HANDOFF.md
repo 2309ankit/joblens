@@ -11,6 +11,22 @@ evidence and wording from their original milestone unless they explicitly say th
 
 ## 1. Resume checkpoint
 
+### Finish Form production rollout — 2026-11-30 (Singapore)
+
+The owner enabled only the bounded Finish Form planner. PR #6 separated its runtime gate from
+cover-letter generation and merged as `cfc67bd`. GitHub Actions run `46283000566` passed before
+Render deployment `dep-dc650h6q1p3s73cqce7g`; configuration deployment
+`dep-dc652uuc6qcc73b4f0jg` then loaded `JOBLENS_APPLICATION_AGENT_ENABLED=true` and
+`JOBLENS_COVER_LETTER_ENABLED=false` on the same tested commit. Public health is `UP`; Contract Mode
+and PayPal remain disabled.
+
+A single synthetic production Nebius call returned two validated non-submitting form actions with
+464 input and 142 output tokens. A cover-letter request returned HTTP 503 `NOT_CONFIGURED`. The
+unpacked development extension now defaults to the reviewed demo URL at version 0.1.1, but live
+Chrome cookie/page execution is not claimed because browser access was declined. Reload the unpacked
+extension before attempting a browser check. No Chrome Web Store package or autonomous multi-page
+application flow exists.
+
 ### Application assistant and Contract Mode feature branch — 2026-11-29 (Singapore)
 
 The owner approved the bounded application assistant, cached evidence-backed cover letters, and the

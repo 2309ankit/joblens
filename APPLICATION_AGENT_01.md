@@ -1,6 +1,6 @@
 # APP-AGENT-01 — bounded Finish Form foundation
 
-Status: **selected first slice; local development only**
+Status: **production planner enabled; unpacked development extension; live browser acceptance open**
 
 ## Requirement
 
@@ -10,9 +10,9 @@ guarded Nebius planner, applies only validated non-submitting field actions, and
 still require the user. This creates the safe execution boundary needed before cover-letter generation
 or multi-page automation is introduced.
 
-The current `SYSTEM_DESIGN.md` correctly describes the deployed JobLens baseline as not being an
-automatic application bot. This owner-selected experiment is therefore default-off, local-only, and
-does not change the deployed product claim.
+The current `SYSTEM_DESIGN.md` correctly describes JobLens as not being an automatic application
+bot. This owner-selected experiment performs only one explicit, bounded, non-submitting pass and
+does not change that product claim.
 
 ## Actor and authorization boundary
 
@@ -51,7 +51,7 @@ does not change the deployed product claim.
 - multi-page autonomous loops, retries, durable sessions, daily token reservation, or cancellation;
 - CAPTCHA, login, password, demographic/self-disclosure, criminal-history, disability, salary, visa,
   sponsorship, or legal-declaration automation;
-- production deployment, Chrome Web Store publication, or use with real personal data;
+- Chrome Web Store publication or unrestricted use with personal data;
 - changes to Contract Mode, discovery, ranking, lifecycle transitions, or Flyway schema.
 
 ## Token and failure contract
@@ -70,12 +70,13 @@ does not change the deployed product claim.
    only Finish Form. Keep secrets in the runtime environment, never in the extension or repository.
 2. In Chrome's extension manager, enable developer mode and load the repository's
    `browser-extension/` directory as an unpacked extension.
-3. Open the extension options and retain `http://localhost:8080` while the local JobLens backend is
-   running. Test only with a synthetic application fixture during this milestone.
+3. Open the extension options and select `http://localhost:8080` while the local JobLens backend is
+   running. Version 0.1.1 otherwise defaults to the reviewed public demo URL.
 
-No live browser/provider acceptance has been performed. In particular, cookie/workspace continuity
-from a Manifest V3 service worker to the local JobLens backend still requires browser verification
-before this slice may be described as end-to-end working.
+A bounded production provider call succeeded with a synthetic active profile and two synthetic
+fields. It returned two validated text actions using 464 input and 142 output tokens. Live extension
+cookie continuity and page execution still require explicit browser verification before this slice
+may be described as end-to-end working.
 
 ## Follow-on division
 
