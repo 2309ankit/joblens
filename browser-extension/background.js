@@ -83,6 +83,13 @@ function normalizeBackendUrl(value) {
   if (!["http:", "https:"].includes(parsed.protocol)) {
     throw new Error("The JobLens backend URL must use HTTP or HTTPS");
   }
+  const trustedLocal =
+    parsed.protocol === "http:" && ["localhost", "127.0.0.1"].includes(parsed.hostname);
+  const trustedDemo =
+    parsed.protocol === "https:" && parsed.hostname === "joblens-demo.onrender.com";
+  if (!trustedLocal && !trustedDemo) {
+    throw new Error("Use a local JobLens backend or the reviewed JobLens demo host");
+  }
   return parsed.origin;
 }
 
