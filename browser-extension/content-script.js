@@ -2,9 +2,13 @@
   "use strict";
 
   const core = globalThis.JobLensAgentCore;
+  const CONTAINER_ID = "joblens-finish-form";
   const CONTROL_ID = "joblens-finish-form-control";
   const PANEL_ID = "joblens-finish-form-panel";
   const FIELD_ID_ATTRIBUTE = "data-joblens-agent-field";
+  const OBSERVER_MARKER = "data-joblens-finish-form-observer";
+  const RESCAN_DELAY_MILLISECONDS = 100;
+  const FIELD_SELECTOR = "input, select, textarea";
   const SUPPORTED_INPUT_TYPES = new Set([
     "text",
     "email",
@@ -17,28 +21,88 @@
     "radio"
   ]);
 
-  const controls = editableControls();
-  if (!controls.length || document.getElementById(CONTROL_ID)) return;
-  const indexed = indexControls(controls);
-  const button = document.createElement("button");
-  button.id = CONTROL_ID;
-  button.type = "button";
-  button.textContent = "Finish Form";
-  button.hidden = !controls.length;
-  button.setAttribute("aria-describedby", PANEL_ID);
-  button.addEventListener("click", () => finishForm(button, indexed));
+  if (document.documentElement.hasAttribute(OBSERVER_MARKER)) return;
+  document.documentElement.setAttribute(OBSERVER_MARKER, "true");
 
-  const panel = document.createElement("div");
-  panel.id = PANEL_ID;
-  panel.setAttribute("role", "status");
-  panel.setAttribute("aria-live", "polite");
-  panel.textContent = "Ready for one safe, non-submitting pass.";
+  let rescanTimer = null;
+  synchronizeControl();
 
-  const container = document.createElement("aside");
-  container.id = "joblens-finish-form";
-  container.setAttribute("aria-label", "JobLens application agent");
-  container.append(button, panel);
-  document.documentElement.append(container);
+  const observer = new MutationObserver(scheduleSynchronizeControl);
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["aria-hidden", "disabled", "readonly", "type"]
+  });
+  globalThis.addEventListener("pageshow", scheduleSynchronizeControl);
+  globalThis.addEventListener("popstate", scheduleSynchronizeControl);
+
+  function scheduleSynchronizeControl(mutations) {
+    if (
+      Array.isArray(mutations) &&
+      mutations.length &&
+      !mutations.some(mutationMayAffectControls)
+    ) {
+      return;
+    }
+    if (rescanTimer !== null) return;
+    rescanTimer = setTimeout(() => {
+      rescanTimer = null;
+      synchronizeControl();
+    }, RESCAN_DELAY_MILLISECONDS);
+  }
+
+  function mutationMayAffectControls(mutation) {
+    if (mutation.type === "attributes") return containsField(mutation.target);
+    return [...(mutation.addedNodes || []), ...(mutation.removedNodes || [])].some(containsField);
+  }
+
+  function containsField(node) {
+    return (
+      node instanceof Element &&
+      (node.matches(FIELD_SELECTOR) || Boolean(node.querySelector(FIELD_SELECTOR)))
+    );
+  }
+
+  function synchronizeControl() {
+    const controls = editableControls();
+    let container = document.getElementById(CONTAINER_ID);
+    if (!controls.length) {
+      if (container) container.hidden = true;
+      return;
+    }
+    if (!container) container = mountControl();
+    container.hidden = false;
+  }
+
+  function mountControl() {
+    const button = document.createElement("button");
+    button.id = CONTROL_ID;
+    button.type = "button";
+    button.textContent = "Finish Form";
+    button.setAttribute("aria-describedby", PANEL_ID);
+    button.addEventListener("click", () => {
+      const indexed = indexControls(editableControls());
+      if (!indexed.length) {
+        synchronizeControl();
+        return;
+      }
+      void finishForm(button, indexed);
+    });
+
+    const panel = document.createElement("div");
+    panel.id = PANEL_ID;
+    panel.setAttribute("role", "status");
+    panel.setAttribute("aria-live", "polite");
+    panel.textContent = "Ready for one safe, non-submitting pass.";
+
+    const container = document.createElement("aside");
+    container.id = CONTAINER_ID;
+    container.setAttribute("aria-label", "JobLens application agent");
+    container.append(button, panel);
+    document.documentElement.append(container);
+    return container;
+  }
 
   async function finishForm(trigger, indexedControls) {
     trigger.disabled = true;
@@ -76,7 +140,7 @@
   }
 
   function editableControls() {
-    return [...document.querySelectorAll("input, select, textarea")].filter((element) => {
+    return [...document.querySelectorAll(FIELD_SELECTOR)].filter((element) => {
       if (element.disabled || element.readOnly || element.closest("[aria-hidden='true']")) return false;
       if (element instanceof HTMLInputElement) {
         return SUPPORTED_INPUT_TYPES.has((element.type || "text").toLowerCase());

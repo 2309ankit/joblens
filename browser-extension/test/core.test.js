@@ -16,7 +16,7 @@ test("development extension defaults to the reviewed production backend", () => 
 
   assert.match(background, /DEFAULT_BACKEND = "https:\/\/joblens-demo\.onrender\.com"/);
   assert.match(options, /backendUrl: "https:\/\/joblens-demo\.onrender\.com"/);
-  assert.equal(manifest.version, "0.1.2");
+  assert.equal(manifest.version, "0.1.3");
   assert.equal(packageMetadata.version, manifest.version);
   assert.ok(manifest.host_permissions.includes("https://joblens-demo.onrender.com/*"));
   assert.doesNotMatch(background, /COVER_LETTER/);

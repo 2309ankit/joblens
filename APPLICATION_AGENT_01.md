@@ -27,7 +27,8 @@ does not change that product claim.
 ## Acceptance criteria
 
 1. A Manifest V3 Chrome extension injects one keyboard-accessible **Finish Form** control on pages
-   containing an editable form and reports idle, working, needs-review, complete, and error states.
+   containing an editable form, including delayed or SPA-rendered fields, and reports idle, working,
+   needs-review, complete, and error states.
 2. Clicking the control captures at most the configured number of fields. Password, hidden, file,
    submit, reset, and button values are excluded; the snapshot contains labels, types, required state,
    whether a value exists, and bounded select/radio options.
@@ -36,6 +37,8 @@ does not change that product claim.
    Its `JOBLENS_APPLICATION_AGENT_ENABLED` rollout gate is independent from cover-letter generation.
 4. The Nebius response is strict JSON. The backend rejects unknown field IDs, unsupported actions,
    invalid select options, excessive actions, oversized values, and attempts to submit or upload.
+   Provider attempts to answer protected or unconfirmed identity/contact questions are replaced with
+   deterministic `REQUEST_USER` actions so validated safe actions can still proceed.
 5. The extension executes only `SET_TEXT`, `SELECT`, and `CHECK`; `REQUEST_USER` is displayed and
    `COMPLETE` ends the pass. It never submits a form, uploads a file, enters a password, or solves a
    CAPTCHA.
@@ -56,7 +59,7 @@ does not change that product claim.
 
 ## Distribution
 
-Version 0.1.2 is distributed as a public GitHub prerelease ZIP containing only the Manifest V3
+Version 0.1.3 is distributed as a public GitHub prerelease ZIP containing only the Manifest V3
 runtime files and the installation guide. Users unzip it and load the folder through Chrome's
 Developer mode. The release is a reviewable developer preview, not a Chrome Web Store listing or
 evidence of live browser acceptance.
@@ -64,6 +67,27 @@ evidence of live browser acceptance.
 General-user, one-click installation remains a separate milestone. It requires a privacy-policy and
 data-use review, production icons and screenshots, a verified Chrome Web Store developer account,
 store review, and an approved decision about unrestricted use with personal data.
+
+## APP-AGENT-EXT-01 — delayed and SPA-rendered forms
+
+Version 0.1.2 inspected the document once and returned permanently when no supported field existed.
+That made the control appear on a static job description but not on a Workable application whose
+fields rendered later. Version 0.1.3 keeps one debounced DOM observer, mounts at most one control when
+supported fields appear, hides it when they disappear, and inventories the current fields again on
+every explicit click. The observer does not broaden supported field or action types.
+
+The regression test begins with no fields, simulates delayed insertion and removal, and proves that
+one control is mounted, hidden, and restored. Browser acceptance verified the idle control on
+`apply.workable.com/unisongroup/j/59B9556BEF/apply/` without invoking the planner, changing a field,
+uploading a file, or submitting the application.
+
+A subsequent owner-triggered Workable pass exposed a provider attempt to fill a protected salary
+field, which correctly stopped version 0.1.2 but also discarded otherwise safe actions. Prompt
+contract `application-form-plan-v2` now deterministically converts provider actions for protected or
+unconfirmed identity/contact fields into empty `REQUEST_USER` actions and discards the provider's
+value and rationale. Unknown fields, malformed actions, invalid options, and unsupported action types
+still fail closed. Contact autofill remains unavailable until JobLens has separately approved,
+workspace-scoped, user-confirmed contact fields.
 
 ## Token and failure contract
 
@@ -82,7 +106,7 @@ store review, and an approved decision about unrestricted use with personal data
 2. In Chrome's extension manager, enable developer mode and load the repository's
    `browser-extension/` directory as an unpacked extension.
 3. Open the extension options and select `http://localhost:8080` while the local JobLens backend is
-   running. Version 0.1.2 otherwise defaults to the reviewed public demo URL and renders only the
+   running. Version 0.1.3 otherwise defaults to the reviewed public demo URL and renders only the
    **Finish Form** control.
 
 A bounded production provider call succeeded with a synthetic active profile and two synthetic

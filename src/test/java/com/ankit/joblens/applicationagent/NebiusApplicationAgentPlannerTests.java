@@ -64,7 +64,7 @@ class NebiusApplicationAgentPlannerTests {
   }
 
   @Test
-  void rejectsAnAttemptToFillAProtectedQuestion() {
+  void convertsAnAttemptToFillAProtectedQuestionIntoUserReview() {
     server.enqueue(
         completion(
             """
@@ -81,13 +81,21 @@ class NebiusApplicationAgentPlannerTests {
                 new ApplicationFormField(
                     "visa", "Will you require visa sponsorship?", "text", true, false, List.of())));
 
-    assertThatThrownBy(() -> planner().plan(request, candidate()))
-        .isInstanceOf(ApplicationAgentException.class)
-        .hasMessageContaining("protected field");
+    ApplicationAgentPlan plan = planner().plan(request, candidate());
+
+    assertThat(plan.status()).isEqualTo(ApplicationAgentPlan.Status.NEEDS_USER);
+    assertThat(plan.actions())
+        .containsExactly(
+            new ApplicationAgentAction(
+                ApplicationAgentAction.Type.REQUEST_USER,
+                "visa",
+                "",
+                "Review required for protected or unconfirmed personal question: Will you require visa sponsorship?",
+                1.0));
   }
 
   @Test
-  void rejectsAnAttemptToAcceptConsent() {
+  void convertsAnAttemptToAcceptConsentIntoUserReview() {
     server.enqueue(
         completion(
             """
@@ -109,9 +117,66 @@ class NebiusApplicationAgentPlannerTests {
                     false,
                     List.of())));
 
-    assertThatThrownBy(() -> planner().plan(request, candidate()))
-        .isInstanceOf(ApplicationAgentException.class)
-        .hasMessageContaining("protected field");
+    ApplicationAgentPlan plan = planner().plan(request, candidate());
+
+    assertThat(plan.status()).isEqualTo(ApplicationAgentPlan.Status.NEEDS_USER);
+    assertThat(plan.actions().getFirst().type())
+        .isEqualTo(ApplicationAgentAction.Type.REQUEST_USER);
+    assertThat(plan.actions().getFirst().value()).isEmpty();
+    assertThat(plan.actions().getFirst().reason()).doesNotContain("Guessed");
+  }
+
+  @Test
+  void keepsSafeActionsWhenAProtectedSalaryActionRequiresUserReview() {
+    server.enqueue(
+        completion(
+            """
+            {"status":"READY","actions":[{"type":"SELECT","fieldId":"work-mode","value":"Hybrid","reason":"Confirmed candidate fact","confidence":1.0},{"type":"SET_TEXT","fieldId":"salary","value":"8000","reason":"Profile preference","confidence":0.9}],"warnings":[]}
+            """,
+            100,
+            30));
+    ApplicationAgentPlanRequest request =
+        new ApplicationAgentPlanRequest(
+            "https://apply.workable.com/example/apply/",
+            "Apply",
+            "Backend role",
+            List.of(
+                new ApplicationFormField(
+                    "work-mode",
+                    "Preferred working model",
+                    "select",
+                    true,
+                    false,
+                    List.of("On-site", "Hybrid", "Remote")),
+                new ApplicationFormField(
+                    "salary", "Current Salary", "text", true, false, List.of())));
+
+    ApplicationAgentPlan plan = planner().plan(request, candidate());
+
+    assertThat(plan.status()).isEqualTo(ApplicationAgentPlan.Status.NEEDS_USER);
+    assertThat(plan.actions()).hasSize(2);
+    assertThat(plan.actions().getFirst().type()).isEqualTo(ApplicationAgentAction.Type.SELECT);
+    assertThat(plan.actions().get(1).type()).isEqualTo(ApplicationAgentAction.Type.REQUEST_USER);
+    assertThat(plan.actions().get(1).value()).isEmpty();
+  }
+
+  @Test
+  void convertsUnconfirmedContactDetailsIntoUserReview() {
+    server.enqueue(
+        completion(
+            """
+            {"status":"READY","actions":[{"type":"SET_TEXT","fieldId":"email","value":"invented@example.test","reason":"Guessed","confidence":0.9}],"warnings":[]}
+            """,
+            100,
+            30));
+
+    ApplicationAgentPlan plan = planner().plan(request(), candidate());
+
+    assertThat(plan.status()).isEqualTo(ApplicationAgentPlan.Status.NEEDS_USER);
+    assertThat(plan.actions().getFirst().type())
+        .isEqualTo(ApplicationAgentAction.Type.REQUEST_USER);
+    assertThat(plan.actions().getFirst().value()).isEmpty();
+    assertThat(plan.actions().getFirst().reason()).doesNotContain("invented", "Guessed");
   }
 
   @Test
