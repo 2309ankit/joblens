@@ -1,6 +1,6 @@
 # APP-AGENT-01 — bounded Finish Form foundation
 
-Status: **production planner enabled; unpacked development extension; live browser acceptance open**
+Status: **production planner enabled; public GitHub developer preview; live browser acceptance open**
 
 ## Requirement
 

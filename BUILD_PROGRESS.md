@@ -11,6 +11,25 @@ Spring Batch is retained for durable ingestion and reprocessing; it is not the p
 The mandatory engineering lifecycle and review gates are defined in
 `ENGINEERING_STANDARDS.md`. V1 identifies the release line; it does not claim launch readiness.
 
+## APP-AGENT-DIST-01 — Finish Form developer download (2026-11-30)
+
+- Published Manifest V3 extension version 0.1.2 as the public GitHub prerelease
+  `finish-form-v0.1.2`. Its ZIP contains only eight runtime/installation files under one loadable
+  directory; tests, package metadata, repository files, and credentials are excluded.
+- The release asset was downloaded independently after publication. ZIP integrity passed and its
+  SHA-256 is `4acdf60068c29e4c43c519b5bbd8905d2d5a20f6c04e4683aa4285a48b36c174`, matching GitHub's
+  recorded artifact digest.
+- Added installation, update, removal, profile-preparation, troubleshooting, and safety-boundary
+  instructions. The README now links directly to the release and makes the Developer mode / Load
+  unpacked requirement visible.
+- PR #9 merged as `26977f4`. Focused verification passed with four extension tests, JavaScript syntax
+  checks, and `git diff --check`. GitHub Actions run `46303086065` then passed its full Java and
+  frontend jobs and successfully triggered the Render deployment; public health returned HTTP 200
+  `UP` after the trigger.
+- This is a developer preview, not a Chrome Web Store listing. Live extension cookie/page execution
+  remains unverified because browser access was declined. One-click general-user distribution still
+  requires store/privacy/security review and production listing assets.
+
 ## APP-AGENT-ROLLOUT-01 — independent Finish Form rollout gate (2026-11-30)
 
 - Owner requested enabling form autofill only; cover-letter generation, PayPal, Contract Mode, final

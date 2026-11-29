@@ -11,7 +11,7 @@ evidence and wording from their original milestone unless they explicitly say th
 
 ## 1. Resume checkpoint
 
-### Finish Form production rollout — 2026-11-30 (Singapore)
+### Finish Form production rollout and developer download — 2026-11-30 (Singapore)
 
 The owner enabled only the bounded Finish Form planner. PR #6 separated its runtime gate from
 cover-letter generation and merged as `cfc67bd`. GitHub Actions run `46283000566` passed before
@@ -27,6 +27,14 @@ only **Finish Form**, but live
 Chrome cookie/page execution is not claimed because browser access was declined. Reload the unpacked
 extension before attempting a browser check. No Chrome Web Store package or autonomous multi-page
 application flow exists.
+
+PR #9 merged the public installation guide as `26977f4`; GitHub Actions run `46303086065` passed
+its full Java/frontend gate and Render trigger, and public health returned HTTP 200 `UP`. The public
+prerelease `finish-form-v0.1.2` contains a loadable runtime-only ZIP. Its independently downloaded
+SHA-256 is `4acdf60068c29e4c43c519b5bbd8905d2d5a20f6c04e4683aa4285a48b36c174`. Users must still unzip
+it and use Chrome Developer mode / Load unpacked. Chrome Web Store publication and live extension
+cookie/page acceptance remain open; do not describe the developer preview as one-click or
+end-to-end verified distribution.
 
 PR #7 merged the version 0.1.1 backend default as `901e69b`; GitHub Actions run `46284488150`
 passed and Render deployment `dep-dc657oeq1p3s73cr18g0` reached `live`. The free service subsequently
