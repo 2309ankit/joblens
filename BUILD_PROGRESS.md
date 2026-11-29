@@ -11,6 +11,21 @@ Spring Batch is retained for durable ingestion and reprocessing; it is not the p
 The mandatory engineering lifecycle and review gates are defined in
 `ENGINEERING_STANDARDS.md`. V1 identifies the release line; it does not claim launch readiness.
 
+## APP-AGENT-ROLLOUT-01 — independent Finish Form rollout gate (2026-11-30)
+
+- Owner requested enabling form autofill only; cover-letter generation, PayPal, Contract Mode, final
+  submission, CAPTCHA handling, and protected/legal-answer automation remain outside this rollout.
+- Split the application assistant runtime authorization so `JOBLENS_APPLICATION_AGENT_ENABLED`
+  controls only the bounded Finish Form planner and `JOBLENS_COVER_LETTER_ENABLED` independently
+  controls new cover-letter generation. Both retain safe false defaults; the Render blueprint pins
+  cover letters false.
+- A negative provider test proves that when only Finish Form is enabled, cover-letter generation
+  fails before issuing a provider request. The existing planner tests execute successfully with the
+  cover-letter flag false.
+- Local verification passed: 237 Java tests against PostgreSQL 17/Flyway V38, 31 React tests, four
+  extension tests and JavaScript syntax checks, Spotless, and `git diff --check`. Production rollout
+  and live provider acceptance remain to be recorded after the test-gated deployment.
+
 ## APP-AGENT-02 — cached evidence-backed cover letters (2026-11-29)
 
 - Added explicit cover-letter detection and generation to the default-off Manifest V3 development

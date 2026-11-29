@@ -21,6 +21,8 @@ services:
         value: "0"
       - key: JOBLENS_CONTRACT_MODE_ENABLED
         value: "false"
+      - key: JOBLENS_COVER_LETTER_ENABLED
+        value: "false"
       - key: JOBLENS_PAYPAL_ENABLED
         value: "false"
       - key: PAYPAL_BASE_URL

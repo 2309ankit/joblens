@@ -156,6 +156,7 @@ class NebiusApplicationAgentPlannerTests {
     ApplicationAgentProperties disabled =
         new ApplicationAgentProperties(
             false,
+            false,
             server.url("/v1").toString(),
             "",
             "",
@@ -177,6 +178,7 @@ class NebiusApplicationAgentPlannerTests {
     ApplicationAgentProperties properties =
         new ApplicationAgentProperties(
             true,
+            false,
             server.url("/v1").toString(),
             "test-key",
             "nvidia/test-model",

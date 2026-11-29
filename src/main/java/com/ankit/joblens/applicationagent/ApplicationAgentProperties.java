@@ -6,6 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties("joblens.application-agent")
 public record ApplicationAgentProperties(
     boolean enabled,
+    boolean coverLetterEnabled,
     String baseUrl,
     String apiKey,
     String model,
@@ -43,7 +44,15 @@ public record ApplicationAgentProperties(
     }
   }
 
-  public boolean configured() {
-    return enabled && apiKey != null && !apiKey.isBlank() && model != null && !model.isBlank();
+  public boolean formPlannerConfigured() {
+    return enabled && providerConfigured();
+  }
+
+  public boolean coverLetterConfigured() {
+    return coverLetterEnabled && providerConfigured();
+  }
+
+  private boolean providerConfigured() {
+    return apiKey != null && !apiKey.isBlank() && model != null && !model.isBlank();
   }
 }

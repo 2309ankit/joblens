@@ -87,7 +87,7 @@ public class NebiusApplicationAgentPlanner implements ApplicationAgentPlanner {
   @Override
   public ApplicationAgentPlan plan(
       ApplicationAgentPlanRequest request, CandidateProfileConfig candidateProfile) {
-    if (!properties.configured()) {
+    if (!properties.formPlannerConfigured()) {
       throw new ApplicationAgentException(
           ApplicationAgentException.Reason.NOT_CONFIGURED,
           "The JobLens application agent is not configured");

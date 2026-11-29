@@ -68,20 +68,38 @@ class NebiusCoverLetterGeneratorTests {
         .hasMessageContaining("unknown candidate fact");
   }
 
+  @Test
+  void remainsDisabledWhenOnlyFinishFormIsEnabled() {
+    ApplicationAgentProperties properties = properties(false);
+    NebiusCoverLetterGenerator generator =
+        new NebiusCoverLetterGenerator(WebClient.builder(), new ObjectMapper(), properties);
+
+    assertThat(properties.formPlannerConfigured()).isTrue();
+    assertThat(properties.coverLetterConfigured()).isFalse();
+    assertThatThrownBy(() -> generator.generate(input(), candidate()))
+        .isInstanceOf(ApplicationAgentException.class)
+        .hasMessage("The JobLens cover-letter assistant is not configured");
+    assertThat(server.getRequestCount()).isZero();
+  }
+
   private NebiusCoverLetterGenerator generator() {
-    ApplicationAgentProperties properties =
-        new ApplicationAgentProperties(
-            true,
-            server.url("/v1").toString(),
-            "test-key",
-            "nvidia/test-model",
-            Duration.ofSeconds(2),
-            900,
-            80,
-            20,
-            12000,
-            "application-form-test-v1");
-    return new NebiusCoverLetterGenerator(WebClient.builder(), new ObjectMapper(), properties);
+    return new NebiusCoverLetterGenerator(
+        WebClient.builder(), new ObjectMapper(), properties(true));
+  }
+
+  private ApplicationAgentProperties properties(boolean coverLetterEnabled) {
+    return new ApplicationAgentProperties(
+        true,
+        coverLetterEnabled,
+        server.url("/v1").toString(),
+        "test-key",
+        "nvidia/test-model",
+        Duration.ofSeconds(2),
+        900,
+        80,
+        20,
+        12000,
+        "application-form-test-v1");
   }
 
   private static CoverLetterInput input() {

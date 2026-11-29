@@ -8,6 +8,8 @@ When a job application page asks for a cover letter, the user can explicitly req
 the JobLens development extension. JobLens uses only the bounded current-page job text and confirmed
 profile facts, returns an evidence-backed preview, and produces a verified PDF for the user to attach.
 Repeated requests for the same profile, page content, model, and prompt reuse one cached draft.
+Cover-letter generation has an independent `JOBLENS_COVER_LETTER_ENABLED` rollout gate and remains
+off when only the Finish Form planner is enabled.
 
 ## Acceptance criteria
 
@@ -34,7 +36,7 @@ Repeated requests for the same profile, page content, model, and prompt reuse on
 - Provider or validation failure marks the reservation failed with a safe code and no partial PDF.
 - A later explicit click may reclaim a failed or stale reservation; active generation returns a
   conflict instead of issuing another provider request.
-- Rollback is disabling `JOBLENS_APPLICATION_AGENT_ENABLED` or reverting Flyway V38 and the feature
+- Rollback is disabling `JOBLENS_COVER_LETTER_ENABLED` or reverting Flyway V38 and the feature
   code before deployment. An applied V38 migration is never edited or removed; rollback after apply
   uses a forward migration.
 
