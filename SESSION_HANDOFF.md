@@ -11,23 +11,26 @@ evidence and wording from their original milestone unless they explicitly say th
 
 ## 1. Resume checkpoint
 
-### CONTRACT-PAYPAL-01 local feature branch — 2026-10-27 (Singapore)
+### Application assistant and Contract Mode feature branch — 2026-11-29 (Singapore)
 
-The owner approved a modular, non-breaking PayPal + AI Contract Mode. Work is local and uncommitted
-on `feature/paypal-contract-mode` from `edaef82`; it is disabled by default and not deployed. The new
-`contracting` package, React component, and Flyway V36/V37 tables are isolated from existing discovery,
-ranking, lifecycle transitions, and follow-ups. Existing application/reminder loading survives an
-optional Contract Mode endpoint failure.
+The owner approved the bounded application assistant, cached evidence-backed cover letters, and the
+previously selected modular PayPal + AI Contract Mode on `feature/paypal-contract-mode`. Commits
+`37e094d` and `b003481` are pushed. All three modules remain disabled by default and are not yet
+merged or deployed. Flyway V36/V37 own Contract Mode and V38 owns the cover-letter cache; existing
+discovery, ranking, lifecycle transitions, and follow-ups do not depend on these optional modules.
 
-The workflow is proposal generation → explicit saved review → PayPal sandbox invoice creation →
-separate send → verified webhook state. AI cannot set price or legal/payment terms. The PayPal client
-rejects live endpoints; no real-money action is supported. The full regression passes 222 Java and
-31 React tests with PostgreSQL 17/Flyway V37, and the Vite build and desktop Chrome enabled-state
-review pass. PayPal developer sandbox credentials, a live sandbox invoice/payment loop, commit/PR,
-and deploy are still open. See `PAYPAL_CONTRACT_MODE.md` for exact configuration and acceptance
-boundaries.
+The full clean regression passes 236 Java and 31 React tests with PostgreSQL 17 and all 38 Flyway
+migrations. The extension's 4 unit tests and JavaScript syntax checks pass. A synthetic local live
+run verified guarded provider failure, successful generation, cache reuse, workspace-authorized PDF
+download, and one-page A4 parse-back. Vite 8.4.0 and Vitest 5.1.2 clear the prior development-tool
+advisories; the complete npm audit reports zero vulnerabilities.
 
-Do not paste PayPal secrets into chat or commit them. The user-owned `.neon` and
+Real Nebius acceptance is still unavailable without a runtime API key/model. PayPal developer
+sandbox credentials and a live sandbox invoice/payment loop also remain open. Do not enable either
+feature without those runtime-only secrets and the bounded acceptance described in
+`APPLICATION_AGENT_02.md` and `PAYPAL_CONTRACT_MODE.md`.
+
+Do not paste Nebius or PayPal secrets into chat or commit them. The user-owned `.neon` and
 `LIVE_ACCEPTANCE_2026_09_18.md` remain untouched.
 
 ### Free-demo quota incident — 2026-10-24 (Singapore)

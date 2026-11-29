@@ -1,7 +1,7 @@
 # CONTRACT-PAYPAL-01 — AI-assisted proposals and PayPal sandbox invoices
 
-Status: implemented and locally verified on `feature/paypal-contract-mode`; disabled by default and
-not yet deployed or accepted against a real PayPal sandbox account.
+Status: implemented, committed, pushed, and locally verified on `feature/paypal-contract-mode`;
+disabled by default and not yet deployed or accepted against a real PayPal sandbox account.
 
 ## Outcome and boundary
 
@@ -117,6 +117,6 @@ Locally verified on 2026-10-27:
 - Vite production build and a desktop Chrome check of the enabled module with AI/PayPal actions
   safely unavailable when credentials are absent.
 
-Still required before deployment or demo claims: PayPal developer sandbox credentials/webhook
-creation, one live sandbox invoice send/payment event, and an explicit commit/PR/merge/deploy
-decision. No real-money acceptance is planned.
+Still required before enabling or demo claims: PayPal developer sandbox credentials/webhook
+creation and one live sandbox invoice send/payment event. PR/merge/deployment remain separate
+release decisions. No real-money acceptance is planned.

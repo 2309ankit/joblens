@@ -24,9 +24,12 @@ The mandatory engineering lifecycle and review gates are defined in
   is dependency-free and the resulting file is parsed back with Tika before download.
 - Verification passed: focused provider, controller, PDF, PostgreSQL cache/ownership, and migration
   tests; 4 extension tests plus JavaScript syntax checks; and the full regression with 236 Java and
-  31 React tests. The existing frontend audit still reports 2 moderate and 2 high dependency
-  findings. Real Nebius acceptance is blocked locally because no Nebius key/model is configured;
-  production rollout and application submission are not claimed. See `APPLICATION_AGENT_02.md`.
+  31 React tests. A synthetic local HTTP acceptance run verified provider validation, cache reuse,
+  workspace-authorized download, and a one-page A4 PDF parsed back successfully. Vite 8.4.0 and
+  Vitest 5.1.2 clear the prior development-tool advisories; the complete npm audit reports zero
+  vulnerabilities. Real Nebius/browser-store acceptance is still blocked because no Nebius
+  key/model or distributable extension is configured; production enablement and application
+  submission are not claimed. See `APPLICATION_AGENT_02.md`.
 
 ## APP-AGENT-01 — bounded Finish Form foundation (2026-11-29)
 
@@ -62,8 +65,9 @@ The mandatory engineering lifecycle and review gates are defined in
 - Focused verification passed against PostgreSQL 17/Flyway V37 and mock AI/PayPal servers. The full
   regression passed 222 Java and 31 React tests with zero failures/errors/skips; the production Vite
   build passed. Desktop Chrome verified the enabled entry panel and safe unavailable states with no
-  provider call. No PayPal credential, live sandbox request, commit, push, merge, or deploy is
-  claimed. See `PAYPAL_CONTRACT_MODE.md`.
+  provider call. The implementation is committed and pushed on `feature/paypal-contract-mode`; no
+  PayPal credential, live sandbox request, merge, or deployment is claimed. See
+  `PAYPAL_CONTRACT_MODE.md`.
 
 ## D3-QUOTA-01 — free demo compute-quota outage (2026-10-24)
 
