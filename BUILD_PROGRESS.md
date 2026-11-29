@@ -35,6 +35,11 @@ The mandatory engineering lifecycle and review gates are defined in
 - Development-extension version 0.1.1 defaults to the reviewed public demo backend instead of
   localhost. Chrome page/cookie execution remains unverified because browser access was declined;
   users must reload the unpacked extension before the new default is active.
+- PR #7 merged the extension default as `901e69b`. GitHub Actions run `46284488150` passed and
+  Render deployment `dep-dc657oeq1p3s73cr18g0` reached `live`. A later health request woke the
+  scale-to-zero free service and returned `UP`; the initial wake request timed out during the normal
+  roughly two-minute cold start. The final live flags remain Finish Form true and cover letters
+  false; `GET /api/contract-mode` still reports Contract Mode disabled and PayPal unconfigured.
 
 ## APP-AGENT-02 — cached evidence-backed cover letters (2026-11-29)
 

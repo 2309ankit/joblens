@@ -5,9 +5,9 @@ not a substitute for reading the authoritative requirement, design, progress, an
 
 ## Freshness
 
-- Indexed on: 2026-11-29
+- Indexed on: 2026-11-30
 - Baseline branch: `main`
-- Baseline commit: `6ad5bfc` (PR #5 application assistant and Contract Mode release)
+- Baseline commit: `901e69b` (PR #7 Finish Form production-backend default)
 - Indexed scope: Git-visible project files returned by `rg --files`; ignored build output, dependency
   directories, Git internals, secrets, and the user-owned untracked `.neon` path are excluded.
 - Before relying on this map, compare `git branch --show-current` and `git rev-parse --short HEAD` to
@@ -44,7 +44,7 @@ Feature-specific decisions currently include `NVIDIA_NEBIUS_RANKING.md`, `QUERY_
 | `src/test/resources/` | Test fixtures and test configuration |
 | `frontend/src/` | React SPA source and Vitest tests |
 | `frontend/` | Vite/package configuration and browser assets |
-| `browser-extension/` | Default-off Manifest V3 Finish Form development extension and unit tests |
+| `browser-extension/` | Manifest V3 Finish Form development extension, reviewed demo default, and unit tests |
 | `data/` | Checked-in safe sample/import data |
 | `.github/workflows/deploy.yml` | Test-gated deployment from `main` to Render |
 | `Dockerfile`, `compose.yaml`, `render.yaml` | Container, local PostgreSQL, and Render definitions |

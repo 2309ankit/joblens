@@ -27,6 +27,12 @@ Chrome cookie/page execution is not claimed because browser access was declined.
 extension before attempting a browser check. No Chrome Web Store package or autonomous multi-page
 application flow exists.
 
+PR #7 merged the version 0.1.1 backend default as `901e69b`; GitHub Actions run `46284488150`
+passed and Render deployment `dep-dc657oeq1p3s73cr18g0` reached `live`. The free service subsequently
+scaled to zero; its first wake request timed out during cold start, and a retry returned health
+`UP`. Final runtime inspection still shows Finish Form true and cover letters false. Contract Mode
+reports disabled, PayPal unconfigured, and sandbox-only behavior.
+
 ### Application assistant and Contract Mode feature branch — 2026-11-29 (Singapore)
 
 The owner approved the bounded application assistant, cached evidence-backed cover letters, and the
