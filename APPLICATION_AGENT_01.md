@@ -71,7 +71,8 @@ does not change that product claim.
 2. In Chrome's extension manager, enable developer mode and load the repository's
    `browser-extension/` directory as an unpacked extension.
 3. Open the extension options and select `http://localhost:8080` while the local JobLens backend is
-   running. Version 0.1.1 otherwise defaults to the reviewed public demo URL.
+   running. Version 0.1.2 otherwise defaults to the reviewed public demo URL and renders only the
+   **Finish Form** control.
 
 A bounded production provider call succeeded with a synthetic active profile and two synthetic
 fields. It returned two validated text actions using 464 input and 142 output tokens. Live extension

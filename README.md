@@ -650,12 +650,13 @@ demo backend enables its bounded, non-submitting form pass; local development in
 `NEBIUS_APPLICATION_AGENT_MODEL`. Cover-letter generation has a separate runtime flag and remains
 disabled on the demo.
 
-Load or reload `browser-extension/` as an unpacked extension in Chrome developer mode. Version 0.1.1
+Load or reload `browser-extension/` as an unpacked extension in Chrome developer mode. Version 0.1.2
 defaults to `https://joblens-demo.onrender.com`; the options page can switch to
 `http://localhost:8080` for local work. The extension never stores the Nebius key, submits an
 application, selects a local file silently, answers protected/legal questions, or solves
-login/CAPTCHA steps. Use synthetic or redacted data on the public demo. Live extension cookie and
-page execution still require explicit browser acceptance.
+login/CAPTCHA steps. This rollout exposes only **Finish Form**; the disabled cover-letter control is
+not rendered. Use synthetic or redacted data on the public demo. Live extension cookie and page
+execution still require explicit browser acceptance.
 
 ## Troubleshooting
 

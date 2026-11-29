@@ -32,9 +32,10 @@ The mandatory engineering lifecycle and review gates are defined in
   form fields. The planner returned HTTP 200 with validated location/skill actions, 464 input tokens,
   and 142 output tokens. The cover-letter endpoint returned HTTP 503 `NOT_CONFIGURED`, proving the
   separate production gate stayed off. No form was submitted.
-- Development-extension version 0.1.1 defaults to the reviewed public demo backend instead of
-  localhost. Chrome page/cookie execution remains unverified because browser access was declined;
-  users must reload the unpacked extension before the new default is active.
+- Development-extension version 0.1.2 defaults to the reviewed public demo backend instead of
+  localhost and exposes only **Finish Form**; its disabled cover-letter control and background
+  messages are absent. Chrome page/cookie execution remains unverified because browser access was
+  declined; users must reload the unpacked extension before the new default is active.
 - PR #7 merged the extension default as `901e69b`. GitHub Actions run `46284488150` passed and
   Render deployment `dep-dc657oeq1p3s73cr18g0` reached `live`. A later health request woke the
   scale-to-zero free service and returned `UP`; the initial wake request timed out during the normal

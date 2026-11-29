@@ -14,7 +14,6 @@
 }
 
 #joblens-finish-form-control,
-#joblens-create-cover-letter,
 #joblens-finish-form-panel button {
   width: 100%;
   min-height: 42px;
@@ -28,22 +27,15 @@
 }
 
 #joblens-finish-form-control:focus-visible,
-#joblens-create-cover-letter:focus-visible,
 #joblens-finish-form-panel button:focus-visible {
   outline: 3px solid #bfdbfe;
   outline-offset: 3px;
 }
 
 #joblens-finish-form-control:disabled,
-#joblens-create-cover-letter:disabled,
 #joblens-finish-form-panel button:disabled {
   cursor: wait;
   opacity: 0.65;
-}
-
-#joblens-create-cover-letter {
-  margin-top: 8px;
-  background: #0f766e;
 }
 
 #joblens-finish-form button[hidden] {
@@ -62,18 +54,6 @@
 
 #joblens-finish-form-panel[data-state="review"] {
   color: #fde68a;
-}
-
-.joblens-cover-letter-preview {
-  max-height: 220px;
-  overflow: auto;
-  margin: 8px 0;
-  padding: 8px;
-  white-space: pre-wrap;
-  border: 1px solid #475569;
-  border-radius: 6px;
-  background: #1f2937;
-  color: #f8fafc;
 }
 
 #joblens-finish-form-panel span {
