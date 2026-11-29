@@ -25,6 +25,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @SpringBootTest(
     properties = {
       "joblens.application-agent.enabled=true",
+      "joblens.application-agent.cover-letter-enabled=true",
       "joblens.application-agent.api-key=test-key",
       "joblens.application-agent.model=nvidia/test-model"
     },

@@ -64,10 +64,10 @@ public class NebiusCoverLetterGenerator implements CoverLetterGenerator {
   @Override
   public GeneratedCoverLetter generate(
       CoverLetterInput input, CandidateProfileConfig candidateProfile) {
-    if (!properties.configured()) {
+    if (!properties.coverLetterConfigured()) {
       throw new ApplicationAgentException(
           ApplicationAgentException.Reason.NOT_CONFIGURED,
-          "The JobLens application agent is not configured");
+          "The JobLens cover-letter assistant is not configured");
     }
     Set<String> candidateFacts = candidateFacts(candidateProfile);
     ChatCompletionResult completion;

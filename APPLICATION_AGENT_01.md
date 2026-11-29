@@ -33,6 +33,7 @@ does not change the deployed product claim.
    whether a value exists, and bounded select/radio options.
 3. `POST /api/application-agent/plan` is disabled by default, requires an active workspace candidate
    profile, bounds page/job/form input, and makes at most one Nebius completion call per request.
+   Its `JOBLENS_APPLICATION_AGENT_ENABLED` rollout gate is independent from cover-letter generation.
 4. The Nebius response is strict JSON. The backend rejects unknown field IDs, unsupported actions,
    invalid select options, excessive actions, oversized values, and attempts to submit or upload.
 5. The extension executes only `SET_TEXT`, `SELECT`, and `CHECK`; `REQUEST_USER` is displayed and
@@ -65,8 +66,8 @@ does not change the deployed product claim.
 ## Local development check
 
 1. Supply `NEBIUS_API_KEY` and `NEBIUS_APPLICATION_AGENT_MODEL`, then start JobLens with
-   `JOBLENS_APPLICATION_AGENT_ENABLED=true`. Keep secrets in the runtime environment, never in the
-   extension or repository.
+   `JOBLENS_APPLICATION_AGENT_ENABLED=true`. Leave `JOBLENS_COVER_LETTER_ENABLED=false` when testing
+   only Finish Form. Keep secrets in the runtime environment, never in the extension or repository.
 2. In Chrome's extension manager, enable developer mode and load the repository's
    `browser-extension/` directory as an unpacked extension.
 3. Open the extension options and retain `http://localhost:8080` while the local JobLens backend is

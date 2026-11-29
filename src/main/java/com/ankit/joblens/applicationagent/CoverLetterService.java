@@ -34,10 +34,10 @@ public class CoverLetterService {
 
   public CoverLetterView create(
       UUID workspaceId, CandidateProfileConfig candidateProfile, CoverLetterRequest request) {
-    if (!properties.configured()) {
+    if (!properties.coverLetterConfigured()) {
       throw new ApplicationAgentException(
           ApplicationAgentException.Reason.NOT_CONFIGURED,
-          "The JobLens application agent is not configured");
+          "The JobLens cover-letter assistant is not configured");
     }
     CoverLetterInput input = normalize(request);
     Long profileVersionId = repository.profileVersionId(workspaceId, candidateProfile.id());
