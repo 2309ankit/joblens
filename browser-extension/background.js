@@ -1,4 +1,4 @@
-const DEFAULT_BACKEND = "http://localhost:8080";
+const DEFAULT_BACKEND = "https://joblens-demo.onrender.com";
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   const operation =

@@ -23,8 +23,18 @@ The mandatory engineering lifecycle and review gates are defined in
   fails before issuing a provider request. The existing planner tests execute successfully with the
   cover-letter flag false.
 - Local verification passed: 237 Java tests against PostgreSQL 17/Flyway V38, 31 React tests, four
-  extension tests and JavaScript syntax checks, Spotless, and `git diff --check`. Production rollout
-  and live provider acceptance remain to be recorded after the test-gated deployment.
+  extension tests and JavaScript syntax checks, Spotless, and `git diff --check`.
+- PR #6 merged as `cfc67bd`; GitHub Actions run `46283000566` passed before Render deployment
+  `dep-dc650h6q1p3s73cqce7g` reached `live`. The subsequent configuration deployment
+  `dep-dc652uuc6qcc73b4f0jg` loaded Finish Form enabled and cover letters disabled on the same tested
+  commit. Contract Mode and PayPal retain their false defaults, and public health remained `UP`.
+- One bounded production Nebius acceptance used a synthetic anonymous profile and two synthetic
+  form fields. The planner returned HTTP 200 with validated location/skill actions, 464 input tokens,
+  and 142 output tokens. The cover-letter endpoint returned HTTP 503 `NOT_CONFIGURED`, proving the
+  separate production gate stayed off. No form was submitted.
+- Development-extension version 0.1.1 defaults to the reviewed public demo backend instead of
+  localhost. Chrome page/cookie execution remains unverified because browser access was declined;
+  users must reload the unpacked extension before the new default is active.
 
 ## APP-AGENT-02 — cached evidence-backed cover letters (2026-11-29)
 

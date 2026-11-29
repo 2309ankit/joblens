@@ -1,6 +1,24 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const core = require("../core.js");
+
+test("development extension defaults to the reviewed production backend", () => {
+  const extensionRoot = path.resolve(__dirname, "..");
+  const background = fs.readFileSync(path.join(extensionRoot, "background.js"), "utf8");
+  const options = fs.readFileSync(path.join(extensionRoot, "options.js"), "utf8");
+  const manifest = JSON.parse(fs.readFileSync(path.join(extensionRoot, "manifest.json"), "utf8"));
+  const packageMetadata = JSON.parse(
+    fs.readFileSync(path.join(extensionRoot, "package.json"), "utf8")
+  );
+
+  assert.match(background, /DEFAULT_BACKEND = "https:\/\/joblens-demo\.onrender\.com"/);
+  assert.match(options, /backendUrl: "https:\/\/joblens-demo\.onrender\.com"/);
+  assert.equal(manifest.version, "0.1.1");
+  assert.equal(packageMetadata.version, manifest.version);
+  assert.ok(manifest.host_permissions.includes("https://joblens-demo.onrender.com/*"));
+});
 
 test("buildSnapshot bounds fields, labels, options, and job text", () => {
   const snapshot = core.buildSnapshot(

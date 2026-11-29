@@ -1,7 +1,7 @@
 const input = document.getElementById("backend-url");
 const status = document.getElementById("status");
 
-chrome.storage.local.get({ backendUrl: "http://localhost:8080" }).then(({ backendUrl }) => {
+chrome.storage.local.get({ backendUrl: "https://joblens-demo.onrender.com" }).then(({ backendUrl }) => {
   input.value = backendUrl;
 });
 
