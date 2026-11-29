@@ -54,6 +54,17 @@ does not change that product claim.
 - Chrome Web Store publication or unrestricted use with personal data;
 - changes to Contract Mode, discovery, ranking, lifecycle transitions, or Flyway schema.
 
+## Distribution
+
+Version 0.1.2 is distributed as a public GitHub prerelease ZIP containing only the Manifest V3
+runtime files and the installation guide. Users unzip it and load the folder through Chrome's
+Developer mode. The release is a reviewable developer preview, not a Chrome Web Store listing or
+evidence of live browser acceptance.
+
+General-user, one-click installation remains a separate milestone. It requires a privacy-policy and
+data-use review, production icons and screenshots, a verified Chrome Web Store developer account,
+store review, and an approved decision about unrestricted use with personal data.
+
 ## Token and failure contract
 
 - DOM-first field inventory; no screenshot in this slice.
