@@ -22,6 +22,10 @@ The authoritative startup requirements and fixed/not-fixed assessment are in
 [ENGINEERING_STANDARDS.md](ENGINEERING_STANDARDS.md), and historical evidence remains in
 [BUILD_PROGRESS.md](BUILD_PROGRESS.md).
 
+The optional, default-off [Contract Mode](PAYPAL_CONTRACT_MODE.md) turns a saved freelance
+opportunity into a reviewed AI-assisted proposal and a PayPal sandbox invoice. It is isolated from
+search, ranking, and application tracking; no live payment endpoint is supported.
+
 ## Architecture
 
 ### Hackathon demo and NVIDIA integration
@@ -79,9 +83,10 @@ onboarding     resume validation, versioned profile drafts, preferences, source 
 discovery      source adapters, workspace sightings, raw landing, one-click orchestration
 intelligence   normalization, skills, duplicate detection, candidate profile, and scoring
 lifecycle      application transitions, history, and follow-up generation
+contracting    optional reviewed proposals, PayPal sandbox invoices, verified payment events
 ```
 
-Flyway migrations are incremental. V1-V10 build the original Batch, intelligence, lifecycle, insights, and view-tracking slices; V11 adds anonymous workspace onboarding; V12 adds workspace discovery, source projections, job sightings, and Find-jobs run history; V13 adds safe automatic company-board discovery; V14 adds the optional Jooble source; V15 adds immutable per-source run observability; V16 adds Lever; V17 normalizes multiple workspace search markets; V18 adds categorized inclusive skill/role taxonomy, workspace-private additions, and versioned suggestion evidence; V19 makes custom-skill reference cleanup follow workspace deletion; V20 adds versioned ESCO taxonomy releases and uncatalogued-term review artifacts; V21 adds versioned resume-readability assessments, stable findings, and acknowledgement state; V22 separates ordered target-role intent from résumé evidence and persists versioned generated provider queries per market; V23 adds versioned role-calibration overlays and per-role score evidence; V24 adds product-safe Find Jobs run diagnostics; V25 adds stale-run recovery status; V26 adds a normalized preferred-sector catalogue; V27 deduplicates draft profile versions on resume re-upload; V28 expands the skill catalogue with sales/business-development terms; V29 adds semantic skill-match evidence (shipped disabled by default); V30 adds the versioned `qualifies_recommended` signal that gates the dashboard's Recommended/Explore-other-results split; V31 adds a bundled city catalogue (cities with population ≥ 15,000 across every integrated country, from [GeoNames](https://www.geonames.org/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) used to suggest cities as you type a search market's location; V32 adds the workspace MyCareersFuture exclusion; V33 preserves normalized provider domains; V34 adds cached and audited NVIDIA-on-Nebius job scores.
+Flyway migrations are incremental. V1-V10 build the original Batch, intelligence, lifecycle, insights, and view-tracking slices; V11 adds anonymous workspace onboarding; V12 adds workspace discovery, source projections, job sightings, and Find-jobs run history; V13 adds safe automatic company-board discovery; V14 adds the optional Jooble source; V15 adds immutable per-source run observability; V16 adds Lever; V17 normalizes multiple workspace search markets; V18 adds categorized inclusive skill/role taxonomy, workspace-private additions, and versioned suggestion evidence; V19 makes custom-skill reference cleanup follow workspace deletion; V20 adds versioned ESCO taxonomy releases and uncatalogued-term review artifacts; V21 adds versioned resume-readability assessments, stable findings, and acknowledgement state; V22 separates ordered target-role intent from résumé evidence and persists versioned generated provider queries per market; V23 adds versioned role-calibration overlays and per-role score evidence; V24 adds product-safe Find Jobs run diagnostics; V25 adds stale-run recovery status; V26 adds a normalized preferred-sector catalogue; V27 deduplicates draft profile versions on resume re-upload; V28 expands the skill catalogue with sales/business-development terms; V29 adds semantic skill-match evidence (shipped disabled by default); V30 adds the versioned `qualifies_recommended` signal that gates the dashboard's Recommended/Explore-other-results split; V31 adds a bundled city catalogue (cities with population ≥ 15,000 across every integrated country, from [GeoNames](https://www.geonames.org/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) used to suggest cities as you type a search market's location; V32 adds the workspace MyCareersFuture exclusion; V33 preserves normalized provider domains; V34 adds cached and audited NVIDIA-on-Nebius job scores; V35 adds audited agentic query planning; V36 adds the isolated Contract Mode proposal, deliverable, and verified PayPal-event tables; V37 adds its explicit persisted review gate.
 
 A Batch Job is a workflow definition; a JobInstance is one logical run identified by parameters; a JobExecution is one attempt; each StepExecution records counts; ExecutionContext stores restart checkpoints.
 
@@ -135,6 +140,16 @@ NEBIUS_QUERY_PLANNING_MODEL=
 NEBIUS_QUERY_PLANNING_MAX_PROFILES_PER_RUN=5
 NEBIUS_QUERY_PLANNING_MAX_CALLS_PER_DAY=20
 NEBIUS_QUERY_PLANNING_MAX_PAGES_CEILING=5
+
+# Optional Contract Mode. It remains invisible until enabled. PayPal is sandbox-only, and creating
+# and sending an invoice are separate user actions. Keep both flags false until setup is complete.
+JOBLENS_CONTRACT_MODE_ENABLED=false
+NEBIUS_CONTRACT_MODEL=
+JOBLENS_PAYPAL_ENABLED=false
+PAYPAL_BASE_URL=https://api-m.sandbox.paypal.com
+PAYPAL_CLIENT_ID=
+PAYPAL_CLIENT_SECRET=
+PAYPAL_WEBHOOK_ID=
 ```
 
 Environment variables override these values. Never commit real credentials; `.env` is ignored. An
@@ -142,6 +157,8 @@ unset key for any one country simply leaves that country inactive; the others ke
 NVIDIA ranking likewise remains inactive until all three NVIDIA/Nebius values are set. See
 [NVIDIA_NEBIUS_RANKING.md](NVIDIA_NEBIUS_RANKING.md) for its data, cost, cache, and fallback boundary,
 and [QUERY_PLAN_01.md](QUERY_PLAN_01.md) for the agentic query planning feature.
+See [PAYPAL_CONTRACT_MODE.md](PAYPAL_CONTRACT_MODE.md) for the review gate, sandbox setup, webhook
+events, and live-acceptance boundary.
 
 To enable NVIDIA scoring on the hosted demo, create a Token Factory API key, select the exact ID of
 a currently available NVIDIA open-source chat model, and add the five values above in Render under
@@ -624,6 +641,20 @@ Focused suites:
 ./mvnw -Dtest=JobDiscoveryIntegrationTests test
 ./mvnw -Dtest=SearchProfileImportJobIntegrationTests test
 ```
+
+## Development application helper
+
+`browser-extension/` contains the default-off Manifest V3 **Finish Form** development extension.
+With `JOBLENS_APPLICATION_AGENT_ENABLED=true`, `NEBIUS_API_KEY`, and
+`NEBIUS_APPLICATION_AGENT_MODEL` supplied to the local backend, it can perform one bounded,
+non-submitting form pass. On pages that explicitly request a cover letter, it can create or reuse an
+evidence-backed draft and download a server-verified PDF for manual review and attachment.
+
+Load `browser-extension/` as an unpacked extension in Chrome developer mode and keep its backend URL
+at `http://localhost:8080`. The extension never stores the Nebius key, submits an application,
+selects a local file silently, answers protected/legal questions, or solves login/CAPTCHA steps. Use
+only synthetic fixtures until the live-browser acceptance recorded in `APPLICATION_AGENT_02.md` is
+complete.
 
 ## Troubleshooting
 

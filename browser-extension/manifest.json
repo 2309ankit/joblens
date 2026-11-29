@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "JobLens Finish Form (Development)",
+  "version": "0.1.0",
+  "description": "Runs one bounded, non-submitting JobLens application-form pass.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "http://localhost/*",
+    "http://127.0.0.1/*",
+    "https://joblens-demo.onrender.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["core.js", "content-script.js"],
+      "css": ["content-script.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_page": "options.html",
+  "action": {
+    "default_title": "JobLens Finish Form"
+  }
+}

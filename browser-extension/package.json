@@ -1,0 +1,8 @@
+{
+  "name": "joblens-finish-form-extension",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "test": "node --test"
+  }
+}

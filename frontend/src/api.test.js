@@ -26,4 +26,10 @@ describe('request', () => {
       'Remove duplicate search markets before activation', 400, 'INVALID_PROFILE_REQUEST',
     ))).toBe('Remove duplicate search markets before activation');
   });
+
+  it('shows the reviewed Contract Mode validation message', () => {
+    expect(displayMessage(new ApiError(
+      'Deliverable amounts must add up to USD 1000.00', 400, 'CONTRACT_MODE_INVALID',
+    ))).toBe('Deliverable amounts must add up to USD 1000.00');
+  });
 });

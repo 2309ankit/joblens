@@ -11,6 +11,28 @@ evidence and wording from their original milestone unless they explicitly say th
 
 ## 1. Resume checkpoint
 
+### Application assistant and Contract Mode feature branch — 2026-11-29 (Singapore)
+
+The owner approved the bounded application assistant, cached evidence-backed cover letters, and the
+previously selected modular PayPal + AI Contract Mode on `feature/paypal-contract-mode`. Commits
+`37e094d` and `b003481` are pushed. All three modules remain disabled by default and are not yet
+merged or deployed. Flyway V36/V37 own Contract Mode and V38 owns the cover-letter cache; existing
+discovery, ranking, lifecycle transitions, and follow-ups do not depend on these optional modules.
+
+The full clean regression passes 236 Java and 31 React tests with PostgreSQL 17 and all 38 Flyway
+migrations. The extension's 4 unit tests and JavaScript syntax checks pass. A synthetic local live
+run verified guarded provider failure, successful generation, cache reuse, workspace-authorized PDF
+download, and one-page A4 parse-back. Vite 8.4.0 and Vitest 5.1.2 clear the prior development-tool
+advisories; the complete npm audit reports zero vulnerabilities.
+
+Real Nebius acceptance is still unavailable without a runtime API key/model. PayPal developer
+sandbox credentials and a live sandbox invoice/payment loop also remain open. Do not enable either
+feature without those runtime-only secrets and the bounded acceptance described in
+`APPLICATION_AGENT_02.md` and `PAYPAL_CONTRACT_MODE.md`.
+
+Do not paste Nebius or PayPal secrets into chat or commit them. The user-owned `.neon` and
+`LIVE_ACCEPTANCE_2026_09_18.md` remain untouched.
+
 ### Free-demo quota incident — 2026-10-24 (Singapore)
 
 Neon rejected database connections with SQL state `53000` after the project reached 110.46 CU-hours.

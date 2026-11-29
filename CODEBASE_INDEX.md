@@ -5,9 +5,9 @@ not a substitute for reading the authoritative requirement, design, progress, an
 
 ## Freshness
 
-- Indexed on: 2026-09-16
-- Baseline branch: `feature/query-plan-01-agentic-search`
-- Baseline commit: `e51cab2` plus the FUZZY-DEDUP-01 changes in this commit
+- Indexed on: 2026-11-29
+- Baseline branch: `feature/paypal-contract-mode`
+- Baseline commit: `b003481` (application assistant and Contract Mode implementation)
 - Indexed scope: Git-visible project files returned by `rg --files`; ignored build output, dependency
   directories, Git internals, secrets, and the user-owned untracked `.neon` path are excluded.
 - Before relying on this map, compare `git branch --show-current` and `git rev-parse --short HEAD` to
@@ -29,7 +29,8 @@ not a substitute for reading the authoritative requirement, design, progress, an
 
 Feature-specific decisions currently include `NVIDIA_NEBIUS_RANKING.md`, `QUERY_PLAN_01.md`,
 `S0_2_ONBOARDING_CORRECTNESS.md`, `S0_4_SEMANTIC_SKILL_EXTRACTION.md`,
-`D3_FREE_DEMO_DEPLOYMENT.md`, `ATS_READINESS.md`, and `V1_PRIVATE_BETA_REVIEW.md`.
+`D3_FREE_DEMO_DEPLOYMENT.md`, `ATS_READINESS.md`, `V1_PRIVATE_BETA_REVIEW.md`,
+`APPLICATION_AGENT_01.md`, and `APPLICATION_AGENT_02.md`.
 
 ## Repository layout
 
@@ -43,6 +44,7 @@ Feature-specific decisions currently include `NVIDIA_NEBIUS_RANKING.md`, `QUERY_
 | `src/test/resources/` | Test fixtures and test configuration |
 | `frontend/src/` | React SPA source and Vitest tests |
 | `frontend/` | Vite/package configuration and browser assets |
+| `browser-extension/` | Default-off Manifest V3 Finish Form development extension and unit tests |
 | `data/` | Checked-in safe sample/import data |
 | `.github/workflows/deploy.yml` | Test-gated deployment from `main` to Render |
 | `Dockerfile`, `compose.yaml`, `render.yaml` | Container, local PostgreSQL, and Render definitions |
@@ -62,6 +64,8 @@ All paths below are relative to `src/main/java/com/ankit/joblens/`.
 | `intelligence/embedding/` | Optional local ONNX semantic matching primitives | `OnnxTextEmbeddingModel`, `TextEmbeddingModel`, `CosineSimilarity` |
 | `jdbc/` | Shared classpath SQL loader | `ClasspathSql` |
 | `lifecycle/` | Applications, audited transitions, follow-up planning and batch generation | `ApplicationLifecycleService`, `ApplicationLifecycleRepository`, `ApplicationFollowUpTasklet` |
+| `applicationagent/` | Bounded, non-submitting Nebius form planner for the development extension | `ApplicationAgentController`, `NebiusApplicationAgentPlanner`, `ApplicationAgentConfiguration` |
+| `contracting/` | Optional reviewed AI proposals, PayPal sandbox invoices, verified webhook state | `ContractModeService`, `ContractModeController`, `NebiusContractProposalGenerator`, `PayPalInvoiceClient` |
 | `market/` | Weekly market insight batch aggregation | `WeeklyMarketInsightConfiguration`, `WeeklyMarketInsightRepository` |
 | `onboarding/` | Resume parsing/readiness, draft activation, preferences, governed vocabularies, search-target planning | `OnboardingService`, `ProfileIntelligenceExtractor`, `ProviderQueryPlanner`, `EscoTaxonomyImportTasklet` |
 | `searchprofile/` | CSV search-profile import, validation, rejection capture, upsert | `SearchProfileImportJobConfiguration`, `SearchProfileProcessor`, `SearchProfileJdbcWriter` |
@@ -136,7 +140,7 @@ rg -n 'load\("sql/' src/main/java
 rg -n 'the_table_or_column' src/main/resources/sql src/main/resources/db/migration src/main/java
 ```
 
-The latest migration at this index checkpoint is V35 on the feature branch and V34 on `main`.
+The latest migration at this index checkpoint is V38 on the feature branch and V35 on `main`.
 Never edit an already-applied migration to change deployed behavior; add a forward migration.
 
 ## Frontend index
@@ -144,6 +148,7 @@ Never edit an already-applied migration to change deployed behavior; add a forwa
 - `frontend/src/main.jsx`: SPA bootstrap and dashboard surface.
 - `frontend/src/Setup.jsx`: two-step resume/profile/search-market onboarding.
 - `frontend/src/Applications.jsx`: application lifecycle and follow-ups.
+- `frontend/src/ContractMode.jsx`: optional proposal review and PayPal sandbox workflow.
 - `frontend/src/api.js`: browser API adapter.
 - `frontend/src/dashboardRecommendation.js`: Recommended vs Explore result grouping.
 - `frontend/src/dashboardAutoRun.js`: dashboard run-state behavior.
