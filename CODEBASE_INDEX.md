@@ -7,7 +7,7 @@ not a substitute for reading the authoritative requirement, design, progress, an
 
 - Indexed on: 2026-11-30
 - Baseline branch: `main`
-- Baseline commit: `901e69b` (PR #7 Finish Form production-backend default)
+- Baseline commit: `fff48f3` (PR #8 autofill-only extension UI)
 - Indexed scope: Git-visible project files returned by `rg --files`; ignored build output, dependency
   directories, Git internals, secrets, and the user-owned untracked `.neon` path are excluded.
 - Before relying on this map, compare `git branch --show-current` and `git rev-parse --short HEAD` to

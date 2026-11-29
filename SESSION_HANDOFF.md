@@ -34,6 +34,11 @@ scaled to zero; its first wake request timed out during cold start, and a retry 
 `UP`. Final runtime inspection still shows Finish Form true and cover letters false. Contract Mode
 reports disabled, PayPal unconfigured, and sandbox-only behavior.
 
+PR #8 then removed all cover-letter UI and background message paths from extension 0.1.2, merging as
+`fff48f3`. GitHub Actions run `46302134113` passed and Render deployment
+`dep-dc67vop5efls73aqei40` reached `live`; health returned `UP` and the final flags remained Finish
+Form true / cover letters false.
+
 ### Application assistant and Contract Mode feature branch — 2026-11-29 (Singapore)
 
 The owner approved the bounded application assistant, cached evidence-backed cover letters, and the

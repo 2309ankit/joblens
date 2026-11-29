@@ -41,6 +41,10 @@ The mandatory engineering lifecycle and review gates are defined in
   scale-to-zero free service and returned `UP`; the initial wake request timed out during the normal
   roughly two-minute cold start. The final live flags remain Finish Form true and cover letters
   false; `GET /api/contract-mode` still reports Contract Mode disabled and PayPal unconfigured.
+- PR #8 removed every cover-letter UI/background path from extension 0.1.2 and merged as `fff48f3`.
+  GitHub Actions run `46302134113` passed; Render deployment `dep-dc67vop5efls73aqei40` reached
+  `live`, public health returned `UP`, and the runtime flags remained Finish Form true / cover
+  letters false.
 
 ## APP-AGENT-02 — cached evidence-backed cover letters (2026-11-29)
 
