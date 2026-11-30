@@ -650,17 +650,20 @@ demo backend enables its bounded, non-submitting form pass; local development in
 `NEBIUS_APPLICATION_AGENT_MODEL`. Cover-letter generation has a separate runtime flag and remains
 disabled on the demo.
 
-Download the [JobLens Finish Form 0.1.3 developer preview](https://github.com/2309ankit/joblens/releases/tag/finish-form-v0.1.3)
+Download the [JobLens Finish Form 0.1.4 developer preview](https://github.com/2309ankit/joblens/releases/tag/finish-form-v0.1.4)
 and follow the [installation guide](browser-extension/INSTALL.md), or load `browser-extension/`
 directly while developing. The preview requires Chrome Developer mode and **Load unpacked**; it is
-not a Chrome Web Store listing. Version 0.1.3 defaults to `https://joblens-demo.onrender.com`; the
+not a Chrome Web Store listing. Version 0.1.4 defaults to `https://joblens-demo.onrender.com`; the
 options page can switch to
 `http://localhost:8080` for local work. The extension never stores the Nebius key, submits an
 application, selects a local file silently, answers protected/legal questions, or solves
 login/CAPTCHA steps. This rollout exposes only **Finish Form**; the disabled cover-letter control is
 not rendered. Use synthetic or redacted data on the public demo. Live extension execution across
 application systems still requires explicit browser acceptance. Version 0.1.3 observes delayed and
-SPA-rendered form fields instead of requiring them to exist at initial page load.
+SPA-rendered form fields instead of requiring them to exist at initial page load. Version 0.1.4
+limits content-script access to listed hiring systems and displays the control only on application
+routes or forms with strong resume-and-contact evidence; it does not run on Netflix or other
+ordinary browsing pages.
 
 ## Troubleshooting
 

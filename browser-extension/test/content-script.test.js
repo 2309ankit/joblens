@@ -65,8 +65,8 @@ function descendants(root) {
   return [root, ...root.children.flatMap(descendants)];
 }
 
-test("mounts one Finish Form control when an SPA adds editable fields later", async () => {
-  const controls = [];
+function createHarness(url, initialControls = []) {
+  const controls = [...initialControls];
   const documentElement = new FakeElement("html");
   const document = {
     body: { innerText: "" },
@@ -94,9 +94,10 @@ test("mounts one Finish Form control when an SPA adds editable fields later", as
     HTMLTextAreaElement: FakeTextAreaElement,
     JobLensAgentCore: {},
     MutationObserver: FakeMutationObserver,
+    URL,
     addEventListener: () => {},
     document,
-    location: { href: "https://example.test/apply" },
+    location: { href: url },
     setTimeout
   });
   const source = fs.readFileSync(
@@ -105,13 +106,23 @@ test("mounts one Finish Form control when an SPA adds editable fields later", as
   );
 
   vm.runInContext(source, context);
+  return { controls, document, documentElement, observer };
+}
+
+async function notifyFieldChange(observer, addedNodes, removedNodes = []) {
+  observer.callback([{ type: "childList", addedNodes, removedNodes }]);
+  await new Promise((resolve) => setTimeout(resolve, 150));
+}
+
+test("mounts one Finish Form control when an application SPA adds fields later", async () => {
+  const { controls, document, documentElement, observer } = createHarness(
+    "https://example.test/apply"
+  );
   assert.equal(document.getElementById("joblens-finish-form"), null);
 
   const input = new FakeInputElement();
   controls.push(input);
-  observer.callback([{ type: "childList", addedNodes: [input], removedNodes: [] }]);
-  observer.callback([{ type: "childList", addedNodes: [input], removedNodes: [] }]);
-  await new Promise((resolve) => setTimeout(resolve, 150));
+  await notifyFieldChange(observer, [input]);
 
   const container = document.getElementById("joblens-finish-form");
   assert.ok(container);
@@ -122,13 +133,34 @@ test("mounts one Finish Form control when an SPA adds editable fields later", as
   );
 
   controls.length = 0;
-  observer.callback([{ type: "childList", addedNodes: [], removedNodes: [input] }]);
-  await new Promise((resolve) => setTimeout(resolve, 150));
+  await notifyFieldChange(observer, [], [input]);
   assert.equal(container.hidden, true);
 
   const textarea = new FakeTextAreaElement("textarea");
   controls.push(textarea);
-  observer.callback([{ type: "childList", addedNodes: [textarea], removedNodes: [] }]);
-  await new Promise((resolve) => setTimeout(resolve, 150));
+  await notifyFieldChange(observer, [textarea]);
+  assert.equal(container.hidden, false);
+});
+
+test("does not mount on an ordinary page that merely contains an editable control", async () => {
+  const search = new FakeInputElement();
+  search.setAttribute("aria-label", "Search");
+  const { document, observer } = createHarness("https://www.netflix.com/browse", [search]);
+
+  assert.equal(document.getElementById("joblens-finish-form"), null);
+  assert.equal(observer, undefined);
+});
+
+test("mounts outside an application route when the form has resume and contact evidence", async () => {
+  const controls = [];
+  for (const label of ["Resume", "First name", "Email"]) {
+    const input = new FakeInputElement();
+    input.setAttribute("aria-label", label);
+    controls.push(input);
+  }
+  const { document } = createHarness("https://jobs.lever.co/example/123", controls);
+
+  const container = document.getElementById("joblens-finish-form");
+  assert.ok(container);
   assert.equal(container.hidden, false);
 });

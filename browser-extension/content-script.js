@@ -9,6 +9,17 @@
   const OBSERVER_MARKER = "data-joblens-finish-form-observer";
   const RESCAN_DELAY_MILLISECONDS = 100;
   const FIELD_SELECTOR = "input, select, textarea";
+  const APPLICATION_ROUTE_PATTERN = /(?:^|[/_.-])(apply|application)(?:[/_.-]|$)/i;
+  const APPLICATION_HOST_PATTERN =
+    /(^|\.)(apply\.workable\.com|jobs\.apple\.com|boards\.greenhouse\.io|job-boards\.greenhouse\.io|jobs\.lever\.co|jobs\.ashbyhq\.com|jobs\.smartrecruiters\.com|careers\.smartrecruiters\.com|myworkdayjobs\.com)$/i;
+  const RESUME_LABEL_PATTERN = /\b(resume|résumé|cv|curriculum vitae)\b/i;
+  const CONTACT_LABEL_PATTERNS = [
+    /\bfirst name\b/i,
+    /\blast name\b/i,
+    /\bfull name\b/i,
+    /\be-?mail\b/i,
+    /\b(phone|mobile)\b/i
+  ];
   const SUPPORTED_INPUT_TYPES = new Set([
     "text",
     "email",
@@ -21,6 +32,7 @@
     "radio"
   ]);
 
+  if (!shouldObservePage()) return;
   if (document.documentElement.hasAttribute(OBSERVER_MARKER)) return;
   document.documentElement.setAttribute(OBSERVER_MARKER, "true");
 
@@ -67,7 +79,7 @@
   function synchronizeControl() {
     const controls = editableControls();
     let container = document.getElementById(CONTAINER_ID);
-    if (!controls.length) {
+    if (!controls.length || !isLikelyApplicationPage()) {
       if (container) container.hidden = true;
       return;
     }
@@ -82,11 +94,12 @@
     button.textContent = "Finish Form";
     button.setAttribute("aria-describedby", PANEL_ID);
     button.addEventListener("click", () => {
-      const indexed = indexControls(editableControls());
-      if (!indexed.length) {
+      const currentControls = editableControls();
+      if (!currentControls.length || !isLikelyApplicationPage()) {
         synchronizeControl();
         return;
       }
+      const indexed = indexControls(currentControls);
       void finishForm(button, indexed);
     });
 
@@ -102,6 +115,41 @@
     container.append(button, panel);
     document.documentElement.append(container);
     return container;
+  }
+
+  function isLikelyApplicationPage() {
+    return hasApplicationRoute() || hasApplicationFormEvidence();
+  }
+
+  function shouldObservePage() {
+    const pageUrl = currentPageUrl();
+    return (
+      hasApplicationRoute(pageUrl) ||
+      (pageUrl !== null && APPLICATION_HOST_PATTERN.test(pageUrl.hostname)) ||
+      hasApplicationFormEvidence()
+    );
+  }
+
+  function currentPageUrl() {
+    try {
+      return new URL(location.href);
+    } catch {
+      return null;
+    }
+  }
+
+  function hasApplicationRoute(pageUrl = currentPageUrl()) {
+    return Boolean(
+      pageUrl &&
+        (APPLICATION_ROUTE_PATTERN.test(pageUrl.pathname) ||
+          APPLICATION_ROUTE_PATTERN.test(pageUrl.search))
+    );
+  }
+
+  function hasApplicationFormEvidence() {
+    const labels = [...document.querySelectorAll(FIELD_SELECTOR)].map(labelFor).join(" ");
+    if (!RESUME_LABEL_PATTERN.test(labels)) return false;
+    return CONTACT_LABEL_PATTERNS.filter((pattern) => pattern.test(labels)).length >= 2;
   }
 
   async function finishForm(trigger, indexedControls) {
