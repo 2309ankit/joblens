@@ -11,6 +11,29 @@ Spring Batch is retained for durable ingestion and reprocessing; it is not the p
 The mandatory engineering lifecycle and review gates are defined in
 `ENGINEERING_STANDARDS.md`. V1 identifies the release line; it does not claim launch readiness.
 
+## APP-AGENT-SCOPE-01 — application-page containment (2026-11-30)
+
+- The owner observed the Finish Form control on Netflix because version 0.1.3 declared content
+  scripts for every HTTP and HTTPS page and treated any supported editable control as sufficient.
+- Version 0.1.4 limits manifest matches to Workable, Apple Jobs, Greenhouse, Lever, Ashby,
+  SmartRecruiters, and Workday. A runtime gate exits before installing an observer on ordinary
+  pages, and a second gate mounts the control only for an application route or strong
+  resume-and-contact form evidence. Delayed/SPA form support remains active on eligible pages.
+- Eight extension tests pass, including an application-route delayed-field test, a Netflix-style
+  search-page test proving no control and no observer, a resume/contact evidence test, and a
+  manifest test proving the broad `http://*/*` and `https://*/*` matches are absent. JavaScript
+  syntax checks and `git diff --check` also pass.
+- PR #11 merged as `60e7d87`. GitHub Actions run `46379721193` passed its full Java/frontend gate
+  and Render trigger. This extension-only change does not require the Render deployment to expose
+  its browser behavior.
+- Published public prerelease `finish-form-v0.1.4`. The runtime-only ZIP was downloaded
+  independently, passed archive validation, and has SHA-256
+  `581b53f2002b6b52b098f9bb87a2388d75ee9c67fb9f09a77174c58540c3b6c1`, matching GitHub's
+  artifact digest.
+- Live Netflix/Chrome acceptance is not claimed because browser access was declined. Existing
+  unpacked 0.1.3 installations must download 0.1.4, replace the folder, and explicitly reload the
+  extension; custom career domains require a reviewed allowlist addition.
+
 ## APP-AGENT-DIST-01 — Finish Form developer download (2026-11-30)
 
 - Published Manifest V3 extension version 0.1.2 as the public GitHub prerelease

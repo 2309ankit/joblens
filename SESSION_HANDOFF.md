@@ -11,6 +11,21 @@ evidence and wording from their original milestone unless they explicitly say th
 
 ## 1. Resume checkpoint
 
+### Finish Form application-page containment — 2026-11-30 (Singapore)
+
+The owner reported that extension version 0.1.3 displayed its floating control on Netflix. Version
+0.1.4 removes the broad all-HTTP/all-HTTPS content-script matches and limits access to reviewed
+Workable, Apple Jobs, Greenhouse, Lever, Ashby, SmartRecruiters, and Workday hosts. It installs its
+observer only for a recognized application context and mounts the control only when the route or
+form provides application evidence. Delayed Workable-style forms remain supported.
+
+PR #11 merged as `60e7d87`; GitHub Actions run `46379721193` passed its Java/frontend gate and
+Render trigger. Eight extension tests, JavaScript syntax checks, and `git diff --check` pass. Public
+prerelease `finish-form-v0.1.4` contains only the eight runtime/installation files. Its independently
+downloaded SHA-256 is `581b53f2002b6b52b098f9bb87a2388d75ee9c67fb9f09a77174c58540c3b6c1`,
+matching GitHub's digest. Browser acceptance on Netflix is not claimed because browser access was
+declined. Existing unpacked installs require a manual folder replacement and extension reload.
+
 ### Finish Form production rollout and developer download — 2026-11-30 (Singapore)
 
 The owner enabled only the bounded Finish Form planner. PR #6 separated its runtime gate from
