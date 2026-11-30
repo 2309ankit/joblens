@@ -26,9 +26,9 @@ does not change that product claim.
 
 ## Acceptance criteria
 
-1. A Manifest V3 Chrome extension injects one keyboard-accessible **Finish Form** control on pages
-   containing an editable form, including delayed or SPA-rendered fields, and reports idle, working,
-   needs-review, complete, and error states.
+1. A Manifest V3 Chrome extension injects one keyboard-accessible **Finish Form** control only on
+   allowlisted hiring systems when the route or form has application evidence, including delayed or
+   SPA-rendered fields, and reports idle, working, needs-review, complete, and error states.
 2. Clicking the control captures at most the configured number of fields. Password, hidden, file,
    submit, reset, and button values are excluded; the snapshot contains labels, types, required state,
    whether a value exists, and bounded select/radio options.
@@ -59,7 +59,7 @@ does not change that product claim.
 
 ## Distribution
 
-Version 0.1.3 is distributed as a public GitHub prerelease ZIP containing only the Manifest V3
+Version 0.1.4 is distributed as a public GitHub prerelease ZIP containing only the Manifest V3
 runtime files and the installation guide. Users unzip it and load the folder through Chrome's
 Developer mode. The release is a reviewable developer preview, not a Chrome Web Store listing or
 evidence of live browser acceptance.
@@ -89,6 +89,20 @@ value and rationale. Unknown fields, malformed actions, invalid options, and uns
 still fail closed. Contact autofill remains unavailable until JobLens has separately approved,
 workspace-scoped, user-confirmed contact fields.
 
+## APP-AGENT-SCOPE-01 — application-page containment
+
+Version 0.1.3 declared content-script matches for every HTTP and HTTPS page, so ordinary editable
+controls such as Netflix search could receive the floating control. Version 0.1.4 limits manifest
+matches to reviewed Workable, Apple Jobs, Greenhouse, Lever, Ashby, SmartRecruiters, and Workday
+hosts. It exits before installing a DOM observer unless the page is an application route, a known
+hiring-system host, or already contains resume plus multiple contact-field labels. A second gate
+prevents the control from mounting until the route or fields provide application evidence.
+
+Tests prove that an application route still supports delayed SPA fields, a non-application page
+with only a search input neither mounts the control nor installs the observer, and a form outside an
+`/apply` route can qualify from resume/contact evidence. Custom career domains require a reviewed
+allowlist addition; broad access to every website is not restored as a fallback.
+
 ## Token and failure contract
 
 - DOM-first field inventory; no screenshot in this slice.
@@ -106,7 +120,7 @@ workspace-scoped, user-confirmed contact fields.
 2. In Chrome's extension manager, enable developer mode and load the repository's
    `browser-extension/` directory as an unpacked extension.
 3. Open the extension options and select `http://localhost:8080` while the local JobLens backend is
-   running. Version 0.1.3 otherwise defaults to the reviewed public demo URL and renders only the
+   running. Version 0.1.4 otherwise defaults to the reviewed public demo URL and renders only the
    **Finish Form** control.
 
 A bounded production provider call succeeded with a synthetic active profile and two synthetic

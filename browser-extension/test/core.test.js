@@ -16,11 +16,23 @@ test("development extension defaults to the reviewed production backend", () => 
 
   assert.match(background, /DEFAULT_BACKEND = "https:\/\/joblens-demo\.onrender\.com"/);
   assert.match(options, /backendUrl: "https:\/\/joblens-demo\.onrender\.com"/);
-  assert.equal(manifest.version, "0.1.3");
+  assert.equal(manifest.version, "0.1.4");
   assert.equal(packageMetadata.version, manifest.version);
   assert.ok(manifest.host_permissions.includes("https://joblens-demo.onrender.com/*"));
   assert.doesNotMatch(background, /COVER_LETTER/);
   assert.doesNotMatch(contentScript, /Create Cover Letter|cover-letter/);
+});
+
+test("content scripts are limited to supported hiring systems", () => {
+  const extensionRoot = path.resolve(__dirname, "..");
+  const manifest = JSON.parse(fs.readFileSync(path.join(extensionRoot, "manifest.json"), "utf8"));
+  const matches = manifest.content_scripts.flatMap((script) => script.matches || []);
+
+  assert.ok(matches.includes("https://apply.workable.com/*"));
+  assert.ok(matches.includes("https://jobs.apple.com/*"));
+  assert.equal(matches.includes("http://*/*"), false);
+  assert.equal(matches.includes("https://*/*"), false);
+  assert.equal(matches.some((match) => match.includes("netflix.com")), false);
 });
 
 test("buildSnapshot bounds fields, labels, options, and job text", () => {
